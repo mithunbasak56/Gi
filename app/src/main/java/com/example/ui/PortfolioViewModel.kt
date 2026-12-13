@@ -328,6 +328,7 @@ class PortfolioViewModel(
     investment: InvestmentPlan,
     amount: Double,
     yearMonth: String,
+    contributionDateMillis: Long,
     notes: String,
     onDone: () -> Unit,
   ) {
@@ -339,6 +340,7 @@ class PortfolioViewModel(
           investment = investment,
           amount = amount,
           yearMonth = yearMonth,
+          contributionDateMillis = contributionDateMillis,
           notes = notes,
         )
       _isSaving.value = false

@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -18,12 +20,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -34,9 +39,12 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -52,8 +60,12 @@ import com.example.model.CurrencyConfig
 import com.example.model.InvestmentCategory
 import com.example.model.InvestmentPlan
 import com.example.model.currentYearMonth
+import com.example.model.defaultDateMillisForYearMonth
+import com.example.model.formatDateMillis
 import com.example.model.formatYearMonthLabel
 import com.example.model.recentYearMonths
+import com.example.model.todayUtcDateMillis
+import com.example.model.yearMonthFromMillis
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -83,8 +95,11 @@ fun AddEditInvestmentSheet(
   var name by remember(existingPlan) { mutableStateOf(existingPlan?.name ?: "") }
   var monthlyTargetText by remember(existingPlan) {
     mutableStateOf(
-      existingPlan?.monthlyTarget?.let { if (it % 1.0 == 0.0) it.toLong().toString() else it.toString() }
-        ?: ""
+      existingPlan?.monthlyTarget?.let {
+        if (it <= 0.0) ""
+        else if (it % 1.0 == 0.0) it.toLong().toString()
+        else it.toString()
+      } ?: ""
     )
   }
   var openingBalanceText by remember(existingPlan) {
@@ -215,8 +230,8 @@ fun AddEditInvestmentSheet(
         OutlinedTextField(
           value = monthlyTargetText,
           onValueChange = { monthlyTargetText = it },
-          label = { Text("Monthly (${currency.symbol})") },
-          placeholder = { Text("5000") },
+          label = { Text("Monthly (optional)") },
+          placeholder = { Text("Flexible (${currency.symbol})") },
           singleLine = true,
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
           modifier = Modifier.weight(1f).testTag("investment_monthly_input"),
@@ -294,7 +309,7 @@ fun AddEditInvestmentSheet(
       Button(
         onClick = {
           val cleanName = name.trim()
-          val monthlyVal = monthlyTargetText.trim().toDoubleOrNull()
+          val monthlyVal = monthlyTargetText.trim().ifEmpty { "0" }.toDoubleOrNull()
           val openingVal = openingBalanceText.trim().ifEmpty { "0" }.toDoubleOrNull()
           val returnVal = returnRateText.trim().toDoubleOrNull()
           val divVal = dividendYieldText.trim().ifEmpty { "0" }.toDoubleOrNull()
@@ -302,7 +317,7 @@ fun AddEditInvestmentSheet(
           when {
             cleanName.isEmpty() -> validationError = "Please enter an investment name."
             monthlyVal == null || monthlyVal < 0.0 || monthlyVal > 100_000_000.0 ->
-              validationError = "Enter a valid monthly contribution amount."
+              validationError = "Enter a valid monthly amount (or leave blank)."
             openingVal == null || openingVal < 0.0 || openingVal > 1_000_000_000.0 ->
               validationError = "Enter a valid opening balance (0 or more)."
             returnVal == null || returnVal < 0.0 || returnVal > 100.0 ->
@@ -380,7 +395,13 @@ fun LogContributionSheet(
   currency: CurrencyConfig,
   isSaving: Boolean,
   onDismiss: () -> Unit,
-  onLog: (investment: InvestmentPlan, amount: Double, yearMonth: String, notes: String) -> Unit,
+  onLog: (
+    investment: InvestmentPlan,
+    amount: Double,
+    yearMonth: String,
+    contributionDateMillis: Long,
+    notes: String,
+  ) -> Unit,
 ) {
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
   var selectedPlan by remember(initialPlan, plans) {
@@ -396,8 +417,25 @@ fun LogContributionSheet(
   }
   val monthOptions = remember { recentYearMonths(6) }
   var selectedYearMonth by remember { mutableStateOf(currentYearMonth()) }
+  var selectedDateMillis by remember { mutableLongStateOf(todayUtcDateMillis()) }
+  var showDatePicker by remember { mutableStateOf(false) }
   var notes by remember { mutableStateOf("") }
   var validationError by remember { mutableStateOf<String?>(null) }
+
+  val displayMonthOptions =
+    remember(monthOptions, selectedYearMonth) {
+      if (selectedYearMonth in monthOptions) monthOptions
+      else listOf(selectedYearMonth) + monthOptions
+    }
+
+  val dateInteractionSource = remember { MutableInteractionSource() }
+  LaunchedEffect(dateInteractionSource) {
+    dateInteractionSource.interactions.collect { interaction ->
+      if (interaction is PressInteraction.Release) {
+        showDatePicker = true
+      }
+    }
+  }
 
   ModalBottomSheet(
     onDismissRequest = onDismiss,
@@ -459,10 +497,28 @@ fun LogContributionSheet(
         value = amountText,
         onValueChange = { amountText = it },
         label = { Text("Contribution Amount (${currency.symbol})") },
-        placeholder = { Text("5000") },
+        placeholder = { Text("Enter amount invested") },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         modifier = Modifier.fillMaxWidth().testTag("contribution_amount_input"),
+      )
+
+      OutlinedTextField(
+        value = formatDateMillis(selectedDateMillis),
+        onValueChange = {},
+        readOnly = true,
+        label = { Text("Invested Date") },
+        singleLine = true,
+        interactionSource = dateInteractionSource,
+        trailingIcon = {
+          IconButton(onClick = { showDatePicker = true }) {
+            Icon(
+              imageVector = Icons.Rounded.CalendarToday,
+              contentDescription = "Select invested date",
+            )
+          }
+        },
+        modifier = Modifier.fillMaxWidth().testTag("contribution_date_input"),
       )
 
       Text(
@@ -475,10 +531,13 @@ fun LogContributionSheet(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
       ) {
-        monthOptions.forEach { ym ->
+        displayMonthOptions.forEach { ym ->
           FilterChip(
             selected = selectedYearMonth == ym,
-            onClick = { selectedYearMonth = ym },
+            onClick = {
+              selectedYearMonth = ym
+              selectedDateMillis = defaultDateMillisForYearMonth(ym)
+            },
             label = { Text(formatYearMonthLabel(ym)) },
           )
         }
@@ -511,7 +570,7 @@ fun LogContributionSheet(
               validationError = "Please enter an amount greater than 0."
             else -> {
               validationError = null
-              onLog(plan, amt, selectedYearMonth, notes)
+              onLog(plan, amt, selectedYearMonth, selectedDateMillis, notes)
             }
           }
         },
@@ -534,6 +593,33 @@ fun LogContributionSheet(
           )
         }
       }
+    }
+  }
+
+  if (showDatePicker) {
+    val datePickerState = rememberDatePickerState(initialSelectedDateMillis = selectedDateMillis)
+    DatePickerDialog(
+      onDismissRequest = { showDatePicker = false },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            datePickerState.selectedDateMillis?.takeIf { it > 0L }?.let { picked ->
+              selectedDateMillis = picked
+              selectedYearMonth = yearMonthFromMillis(picked)
+            }
+            showDatePicker = false
+          }
+        ) {
+          Text("OK")
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { showDatePicker = false }) {
+          Text("Cancel")
+        }
+      },
+    ) {
+      DatePicker(state = datePickerState)
     }
   }
 }

@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import com.example.model.InvestmentCategory
 import com.example.model.InvestmentPlan
 import com.example.model.MonthlyContribution
+import com.example.model.formatDateMillis
 import com.example.model.formatYearMonthLabel
 import com.example.ui.PortfolioDashboardData
 
@@ -247,7 +248,11 @@ fun PortfolioScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                   ) {
                     PlanStat("Invested", currency.format(totalPlanValue))
-                    PlanStat("Monthly", currency.format(plan.monthlyTarget))
+                    PlanStat(
+                      "Monthly",
+                      if (plan.monthlyTarget > 0.0) currency.format(plan.monthlyTarget)
+                      else "Flexible",
+                    )
                     val rateText =
                       if (plan.dividendYieldRate > 0.0) {
                         "${plan.annualReturnRate}% + ${plan.dividendYieldRate}%"
@@ -412,10 +417,16 @@ fun PortfolioScreen(
                       style = MaterialTheme.typography.titleSmall,
                       color = MaterialTheme.colorScheme.onSurface,
                     )
+                    val dateText =
+                      if (item.contributionDateMillis > 0L) {
+                        formatDateMillis(item.contributionDateMillis)
+                      } else {
+                        formatYearMonthLabel(item.yearMonth)
+                      }
                     Text(
                       text =
                         buildString {
-                          append(formatYearMonthLabel(item.yearMonth))
+                          append(dateText)
                           append(" · ")
                           append(cat.shortLabel)
                           if (item.notes.isNotBlank()) {

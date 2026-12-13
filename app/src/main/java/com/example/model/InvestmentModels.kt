@@ -13,8 +13,11 @@ import com.google.firebase.firestore.IgnoreExtraProperties
 import com.google.firebase.firestore.ServerTimestamp
 import java.text.DecimalFormat
 import java.text.NumberFormat
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 import kotlin.math.abs
 
 enum class InvestmentCategory(
@@ -201,4 +204,47 @@ fun formatYearMonthLabel(yearMonth: String): String {
   val monthIdx = parts[1].toIntOrNull()?.minus(1) ?: return yearMonth
   val monthName = MONTH_ABBR.getOrElse(monthIdx) { parts[1] }
   return "$monthName $year"
+}
+
+fun todayUtcDateMillis(): Long {
+  val local = Calendar.getInstance()
+  val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
+  utc.clear()
+  utc.set(
+    local.get(Calendar.YEAR),
+    local.get(Calendar.MONTH),
+    local.get(Calendar.DAY_OF_MONTH),
+    0,
+    0,
+    0,
+  )
+  return utc.timeInMillis
+}
+
+fun formatDateMillis(millis: Long): String {
+  if (millis <= 0L) return ""
+  val formatter = SimpleDateFormat("dd MMM yyyy", Locale.US)
+  formatter.timeZone = TimeZone.getTimeZone("UTC")
+  return formatter.format(Date(millis))
+}
+
+fun yearMonthFromMillis(millis: Long): String {
+  if (millis <= 0L) return currentYearMonth()
+  val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
+  utc.timeInMillis = millis
+  val year = utc.get(Calendar.YEAR)
+  val month = utc.get(Calendar.MONTH) + 1
+  return String.format(Locale.US, "%04d-%02d", year, month)
+}
+
+fun defaultDateMillisForYearMonth(yearMonth: String): Long {
+  if (yearMonth == currentYearMonth()) return todayUtcDateMillis()
+  val parts = yearMonth.split("-")
+  val year = parts.getOrNull(0)?.toIntOrNull()
+  val month = parts.getOrNull(1)?.toIntOrNull()
+  if (year == null || month == null || month !in 1..12) return todayUtcDateMillis()
+  val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
+  utc.clear()
+  utc.set(year, month - 1, 1, 0, 0, 0)
+  return utc.timeInMillis
 }

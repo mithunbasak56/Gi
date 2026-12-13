@@ -91,6 +91,8 @@ fun OverviewScreen(
   val monthProgress =
     if (data.totalMonthlyTarget > 0.0) {
       (data.loggedThisMonth / data.totalMonthlyTarget).toFloat().coerceIn(0f, 1f)
+    } else if (data.loggedThisMonth > 0.0) {
+      1f
     } else {
       0f
     }
@@ -198,7 +200,11 @@ fun OverviewScreen(
                   )
                   Text(
                     text =
-                      "${currency.format(data.loggedThisMonth)} / ${currency.format(data.totalMonthlyTarget)}",
+                      if (data.totalMonthlyTarget > 0.0) {
+                        "${currency.format(data.loggedThisMonth)} / ${currency.format(data.totalMonthlyTarget)}"
+                      } else {
+                        "${currency.format(data.loggedThisMonth)} logged"
+                      },
                     style =
                       MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                     color = Color.White,
@@ -406,7 +412,9 @@ fun OverviewScreen(
           ) {
             InsightMiniCard(
               label = "Monthly Goal",
-              value = currency.format(data.totalMonthlyTarget),
+              value =
+                if (data.totalMonthlyTarget > 0.0) currency.format(data.totalMonthlyTarget)
+                else "Flexible",
               subtitle = "${data.activePlans.size} active plans",
               icon = Icons.Rounded.Payments,
               accent = MaterialTheme.colorScheme.primary,
@@ -506,7 +514,12 @@ fun OverviewScreen(
                     )
                   }
                   Text(
-                    text = "${cat.shortLabel} · ${currency.format(plan.monthlyTarget)}/mo",
+                    text =
+                      if (plan.monthlyTarget > 0.0) {
+                        "${cat.shortLabel} · ${currency.format(plan.monthlyTarget)}/mo"
+                      } else {
+                        "${cat.shortLabel} · Flexible monthly"
+                      },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )

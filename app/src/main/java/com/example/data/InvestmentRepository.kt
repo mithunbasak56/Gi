@@ -273,6 +273,7 @@ class InvestmentRepository(
     investment: InvestmentPlan,
     amount: Double,
     yearMonth: String,
+    contributionDateMillis: Long = System.currentTimeMillis(),
     notes: String,
   ): Result<String> {
     var docPath = "users/$userId/contributions"
@@ -283,6 +284,7 @@ class InvestmentRepository(
         "Contribution amount must be greater than 0."
       }
       require(YEAR_MONTH_REGEX.matches(yearMonth)) { "Month must be in YYYY-MM format." }
+      require(contributionDateMillis > 0L) { "Please select a valid invested date." }
       val cleanNotes = notes.trim().take(200)
 
       val docRef = db.collection("users").document(uid).collection("contributions").document()
@@ -296,7 +298,7 @@ class InvestmentRepository(
           put("category", investment.category)
           put("amount", amount)
           put("yearMonth", yearMonth)
-          put("contributionDateMillis", System.currentTimeMillis())
+          put("contributionDateMillis", contributionDateMillis)
           if (cleanNotes.isNotEmpty()) put("notes", cleanNotes)
           put("createdAt", FieldValue.serverTimestamp())
           put("updatedAt", FieldValue.serverTimestamp())

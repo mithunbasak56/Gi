@@ -532,11 +532,12 @@ private fun WealthFlowShell(viewModel: PortfolioViewModel) {
       currency = loadedData.currency,
       isSaving = isSaving,
       onDismiss = { showLogSheet = false },
-      onLog = { plan, amount, yearMonth, notes ->
+      onLog = { plan, amount, yearMonth, contributionDateMillis, notes ->
         viewModel.logContribution(
           investment = plan,
           amount = amount,
           yearMonth = yearMonth,
+          contributionDateMillis = contributionDateMillis,
           notes = notes,
           onDone = { showLogSheet = false },
         )

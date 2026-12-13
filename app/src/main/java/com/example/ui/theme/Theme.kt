@@ -52,10 +52,10 @@ private val LightColorScheme =
     onTertiary = OnCobaltTertiary,
     tertiaryContainer = CobaltContainer,
     onTertiaryContainer = OnCobaltContainer,
-    background = IvoryBackground,
-    onBackground = OnIvoryBackground,
-    surface = CrispSurface,
-    onSurface = OnIvoryBackground,
+    background = PearlBackground,
+    onBackground = OnPearlBackground,
+    surface = PureCardSurface,
+    onSurface = OnPearlBackground,
     surfaceVariant = SurfaceVariantLight,
     onSurfaceVariant = OnSurfaceVariantLight,
     outline = OutlineLight,
@@ -65,10 +65,10 @@ private val LightColorScheme =
 
 val WealthFlowShapes =
   Shapes(
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(28.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(26.dp),
+    extraLarge = RoundedCornerShape(32.dp),
   )
 
 @Composable

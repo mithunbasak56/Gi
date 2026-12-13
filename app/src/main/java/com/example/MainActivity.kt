@@ -4,6 +4,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -13,11 +15,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
@@ -28,17 +35,16 @@ import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoGraph
 import androidx.compose.material.icons.rounded.Dashboard
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
@@ -46,8 +52,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,6 +62,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -175,7 +180,6 @@ fun AppNavigation(auth: FirebaseAuth = Firebase.auth) {
   }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun WealthFlowShell(viewModel: PortfolioViewModel) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -217,35 +221,68 @@ private fun WealthFlowShell(viewModel: PortfolioViewModel) {
       contentWindowInsets = WindowInsets.safeDrawing,
       snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
       topBar = {
-        TopAppBar(
-          title = {
-            Column {
-              Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+        Row(
+          modifier =
+            Modifier.fillMaxWidth()
+              .windowInsetsPadding(WindowInsets.statusBars)
+              .padding(horizontal = 18.dp, vertical = 12.dp),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+              modifier =
+                Modifier.size(36.dp)
+                  .clip(RoundedCornerShape(12.dp))
+                  .background(MaterialTheme.colorScheme.primary),
+              contentAlignment = Alignment.Center,
+            ) {
+              Icon(
+                imageVector = Icons.Rounded.AutoGraph,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(20.dp),
               )
             }
-          },
-          colors =
-            TopAppBarDefaults.topAppBarColors(
-              containerColor = MaterialTheme.colorScheme.background,
-              titleContentColor = MaterialTheme.colorScheme.onBackground,
-            ),
-          actions = {
+            Spacer(Modifier.width(10.dp))
+            Text(
+              text = stringResource(R.string.app_name),
+              style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+              color = MaterialTheme.colorScheme.onBackground,
+            )
+          }
+
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
             if (loadedData != null) {
               Box {
                 Surface(
                   onClick = { showCurrencyMenu = true },
-                  color = MaterialTheme.colorScheme.surfaceVariant,
+                  color = MaterialTheme.colorScheme.surface,
                   shape = RoundedCornerShape(50),
-                  modifier = Modifier.padding(end = 4.dp).testTag("currency_selector_button"),
+                  tonalElevation = 1.dp,
+                  shadowElevation = 2.dp,
+                  modifier = Modifier.height(40.dp).testTag("currency_selector_button"),
                 ) {
-                  Text(
-                    text = "${loadedData.currency.symbol} ${loadedData.currency.code}",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                  )
+                  Row(
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                  ) {
+                    Text(
+                      text = "${loadedData.currency.symbol} ${loadedData.currency.code}",
+                      style = MaterialTheme.typography.labelLarge,
+                      color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Spacer(Modifier.width(2.dp))
+                    Icon(
+                      imageVector = Icons.Rounded.KeyboardArrowDown,
+                      contentDescription = "Change currency",
+                      tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                      modifier = Modifier.size(16.dp),
+                    )
+                  }
                 }
                 DropdownMenu(
                   expanded = showCurrencyMenu,
@@ -264,38 +301,24 @@ private fun WealthFlowShell(viewModel: PortfolioViewModel) {
               }
             }
 
-            IconButton(
-              onClick = { signOut(credentialManager = credentialManager, scope = scope) },
-              modifier = Modifier.size(48.dp).testTag("sign_out_button"),
+            Surface(
+              color = MaterialTheme.colorScheme.surface,
+              shape = CircleShape,
+              tonalElevation = 1.dp,
+              shadowElevation = 2.dp,
+              modifier = Modifier.size(40.dp),
             ) {
-              Icon(
-                imageVector = Icons.AutoMirrored.Rounded.Logout,
-                contentDescription = stringResource(R.string.sign_out),
-              )
-            }
-          },
-        )
-      },
-      bottomBar = {
-        if (!useNavRail) {
-          NavigationBar(
-            containerColor = MaterialTheme.colorScheme.surface,
-          ) {
-            TOP_DESTINATIONS.forEach { dest ->
-              val selected = currentRoute == dest.route
-              val label = stringResource(dest.labelRes)
-              NavigationBarItem(
-                selected = selected,
-                onClick = { navigateTo(dest.route) },
-                icon = {
-                  Icon(
-                    imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                    contentDescription = label,
-                  )
-                },
-                label = { Text(label) },
-                modifier = Modifier.testTag("nav_${dest.route}"),
-              )
+              IconButton(
+                onClick = { signOut(credentialManager = credentialManager, scope = scope) },
+                modifier = Modifier.fillMaxSize().testTag("sign_out_button"),
+              ) {
+                Icon(
+                  imageVector = Icons.AutoMirrored.Rounded.Logout,
+                  contentDescription = stringResource(R.string.sign_out),
+                  tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                  modifier = Modifier.size(18.dp),
+                )
+              }
             }
           }
         }
@@ -303,7 +326,7 @@ private fun WealthFlowShell(viewModel: PortfolioViewModel) {
       floatingActionButton = {
         if (loadedData != null && currentRoute != ROUTE_PROJECTIONS) {
           val hasPlans = loadedData.activePlans.isNotEmpty()
-          ExtendedFloatingActionButton(
+          FloatingActionButton(
             onClick = {
               if (hasPlans && currentRoute == ROUTE_OVERVIEW) {
                 preselectedLogPlan = null
@@ -314,146 +337,158 @@ private fun WealthFlowShell(viewModel: PortfolioViewModel) {
                 showAddEditSheet = true
               }
             },
-            icon = {
-              Icon(
-                imageVector =
-                  if (hasPlans && currentRoute == ROUTE_OVERVIEW) Icons.Rounded.Payments
-                  else Icons.Rounded.Add,
-                contentDescription = null,
-              )
-            },
-            text = {
-              Text(
-                if (hasPlans && currentRoute == ROUTE_OVERVIEW) "Log Month"
-                else "Add Plan"
-              )
-            },
+            shape = CircleShape,
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
-            modifier = Modifier.testTag("main_fab"),
-          )
+            elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp),
+            modifier =
+              Modifier.padding(bottom = if (useNavRail) 0.dp else 74.dp).testTag("main_fab"),
+          ) {
+            Icon(
+              imageVector =
+                if (hasPlans && currentRoute == ROUTE_OVERVIEW) Icons.Rounded.Payments
+                else Icons.Rounded.Add,
+              contentDescription =
+                if (hasPlans && currentRoute == ROUTE_OVERVIEW) "Log contribution"
+                else "Add investment plan",
+            )
+          }
         }
       },
     ) { innerPadding ->
-      Row(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-        if (useNavRail) {
-          NavigationRail(
-            modifier = Modifier.fillMaxHeight(),
-            containerColor = MaterialTheme.colorScheme.surface,
-          ) {
-            Spacer(Modifier.height(12.dp))
-            TOP_DESTINATIONS.forEach { dest ->
-              val selected = currentRoute == dest.route
-              val label = stringResource(dest.labelRes)
-              NavigationRailItem(
-                selected = selected,
-                onClick = { navigateTo(dest.route) },
-                icon = {
-                  Icon(
-                    imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                    contentDescription = label,
-                  )
-                },
-                label = { Text(label) },
-                modifier = Modifier.testTag("rail_${dest.route}"),
-              )
-            }
-          }
-        }
-
-        Box(modifier = Modifier.weight(1f).fillMaxSize()) {
-          when (val state = uiState) {
-            is UiState.Loading -> {
-              Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Column(
-                  horizontalAlignment = Alignment.CenterHorizontally,
-                  verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                  CircularProgressIndicator()
-                  Text(
-                    text = "Loading portfolio…",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                  )
-                }
+      Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+        Row(modifier = Modifier.fillMaxSize()) {
+          if (useNavRail) {
+            NavigationRail(
+              modifier = Modifier.fillMaxHeight(),
+              containerColor = MaterialTheme.colorScheme.surface,
+            ) {
+              Spacer(Modifier.height(12.dp))
+              TOP_DESTINATIONS.forEach { dest ->
+                val selected = currentRoute == dest.route
+                val label = stringResource(dest.labelRes)
+                NavigationRailItem(
+                  selected = selected,
+                  onClick = { navigateTo(dest.route) },
+                  icon = {
+                    Icon(
+                      imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
+                      contentDescription = label,
+                    )
+                  },
+                  label = { Text(label) },
+                  modifier = Modifier.testTag("rail_${dest.route}"),
+                )
               }
             }
-            is UiState.Error -> {
-              Box(
-                modifier = Modifier.fillMaxSize().padding(24.dp),
-                contentAlignment = Alignment.Center,
-              ) {
-                Surface(
-                  color = MaterialTheme.colorScheme.errorContainer,
-                  shape = MaterialTheme.shapes.large,
-                ) {
-                  Column(modifier = Modifier.padding(20.dp)) {
+          }
+
+          Box(modifier = Modifier.weight(1f).fillMaxSize()) {
+            when (val state = uiState) {
+              is UiState.Loading -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                  Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                  ) {
+                    CircularProgressIndicator()
                     Text(
-                      text = "Unable to sync portfolio",
-                      style = MaterialTheme.typography.titleMedium,
-                      color = MaterialTheme.colorScheme.onErrorContainer,
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                      text = state.message,
+                      text = "Loading portfolio…",
                       style = MaterialTheme.typography.bodyMedium,
-                      color = MaterialTheme.colorScheme.onErrorContainer,
+                      color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                  }
+                }
+              }
+              is UiState.Error -> {
+                Box(
+                  modifier = Modifier.fillMaxSize().padding(24.dp),
+                  contentAlignment = Alignment.Center,
+                ) {
+                  Surface(
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    shape = MaterialTheme.shapes.large,
+                  ) {
+                    Column(modifier = Modifier.padding(20.dp)) {
+                      Text(
+                        text = "Unable to sync portfolio",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                      )
+                      Spacer(Modifier.height(6.dp))
+                      Text(
+                        text = state.message,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                      )
+                    }
+                  }
+                }
+              }
+              is UiState.Success -> {
+                val data = state.data
+                NavHost(
+                  navController = navController,
+                  startDestination = ROUTE_OVERVIEW,
+                  modifier = Modifier.fillMaxSize(),
+                ) {
+                  composable(ROUTE_OVERVIEW) {
+                    OverviewScreen(
+                      data = data,
+                      onAddInvestmentClick = { cat ->
+                        editingPlan = null
+                        presetCategory = cat ?: InvestmentCategory.DIVIDEND_STOCK
+                        showAddEditSheet = true
+                      },
+                      onLogContributionClick = { plan ->
+                        preselectedLogPlan = plan
+                        showLogSheet = true
+                      },
+                      onOpenProjectionsClick = { navigateTo(ROUTE_PROJECTIONS) },
+                    )
+                  }
+                  composable(ROUTE_PORTFOLIO) {
+                    PortfolioScreen(
+                      data = data,
+                      onAddInvestmentClick = {
+                        editingPlan = null
+                        presetCategory = InvestmentCategory.DIVIDEND_STOCK
+                        showAddEditSheet = true
+                      },
+                      onEditInvestmentClick = { plan ->
+                        editingPlan = plan
+                        showAddEditSheet = true
+                      },
+                      onLogContributionClick = { plan ->
+                        preselectedLogPlan = plan
+                        showLogSheet = true
+                      },
+                      onDeleteContribution = { contrib -> viewModel.deleteContribution(contrib) },
+                    )
+                  }
+                  composable(ROUTE_PROJECTIONS) {
+                    ProjectionsScreen(
+                      data = data,
+                      onUpdateParams = { transform -> viewModel.updateProjectionParams(transform) },
+                      onSelectHorizon = { yrs -> viewModel.setHorizonYears(yrs, persist = true) },
                     )
                   }
                 }
               }
             }
-            is UiState.Success -> {
-              val data = state.data
-              NavHost(
-                navController = navController,
-                startDestination = ROUTE_OVERVIEW,
-                modifier = Modifier.fillMaxSize(),
-              ) {
-                composable(ROUTE_OVERVIEW) {
-                  OverviewScreen(
-                    data = data,
-                    onAddInvestmentClick = { cat ->
-                      editingPlan = null
-                      presetCategory = cat ?: InvestmentCategory.DIVIDEND_STOCK
-                      showAddEditSheet = true
-                    },
-                    onLogContributionClick = { plan ->
-                      preselectedLogPlan = plan
-                      showLogSheet = true
-                    },
-                    onOpenProjectionsClick = { navigateTo(ROUTE_PROJECTIONS) },
-                  )
-                }
-                composable(ROUTE_PORTFOLIO) {
-                  PortfolioScreen(
-                    data = data,
-                    onAddInvestmentClick = {
-                      editingPlan = null
-                      presetCategory = InvestmentCategory.DIVIDEND_STOCK
-                      showAddEditSheet = true
-                    },
-                    onEditInvestmentClick = { plan ->
-                      editingPlan = plan
-                      showAddEditSheet = true
-                    },
-                    onLogContributionClick = { plan ->
-                      preselectedLogPlan = plan
-                      showLogSheet = true
-                    },
-                    onDeleteContribution = { contrib -> viewModel.deleteContribution(contrib) },
-                  )
-                }
-                composable(ROUTE_PROJECTIONS) {
-                  ProjectionsScreen(
-                    data = data,
-                    onUpdateParams = { transform -> viewModel.updateProjectionParams(transform) },
-                    onSelectHorizon = { yrs -> viewModel.setHorizonYears(yrs, persist = true) },
-                  )
-                }
-              }
-            }
           }
+        }
+
+        // Floating Pill Bottom Dock on Compact Screens
+        if (!useNavRail) {
+          FloatingBottomNavDock(
+            currentRoute = currentRoute,
+            onNavigate = ::navigateTo,
+            modifier =
+              Modifier.align(Alignment.BottomCenter)
+                .windowInsetsPadding(WindowInsets.navigationBars)
+                .padding(horizontal = 24.dp, vertical = 12.dp),
+          )
         }
       }
     }
@@ -507,5 +542,64 @@ private fun WealthFlowShell(viewModel: PortfolioViewModel) {
         )
       },
     )
+  }
+}
+
+@Composable
+private fun FloatingBottomNavDock(
+  currentRoute: String,
+  onNavigate: (String) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Surface(
+    color = MaterialTheme.colorScheme.surface,
+    shape = RoundedCornerShape(32.dp),
+    tonalElevation = 4.dp,
+    shadowElevation = 10.dp,
+    modifier = modifier,
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+      horizontalArrangement = Arrangement.spacedBy(4.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      TOP_DESTINATIONS.forEach { dest ->
+        val selected = currentRoute == dest.route
+        val label = stringResource(dest.labelRes)
+        Surface(
+          onClick = { onNavigate(dest.route) },
+          color =
+            if (selected) MaterialTheme.colorScheme.primaryContainer
+            else MaterialTheme.colorScheme.surface,
+          shape = RoundedCornerShape(24.dp),
+          modifier = Modifier.height(48.dp).testTag("nav_${dest.route}"),
+        ) {
+          Row(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+          ) {
+            Icon(
+              imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
+              contentDescription = label,
+              tint =
+                if (selected) MaterialTheme.colorScheme.onPrimaryContainer
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.size(20.dp),
+            )
+            AnimatedVisibility(visible = selected) {
+              Row {
+                Spacer(Modifier.width(7.dp))
+                Text(
+                  text = label,
+                  style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                  color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+              }
+            }
+          }
+        }
+      }
+    }
   }
 }

@@ -1,7 +1,6 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -24,19 +23,23 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.AutoGraph
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.Savings
+import androidx.compose.material.icons.rounded.ShowChart
+import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -44,9 +47,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -59,6 +65,18 @@ import com.example.model.InvestmentPlan
 import com.example.model.formatYearMonthLabel
 import com.example.ui.PortfolioDashboardData
 import com.example.ui.components.CategoryDonutChart
+import com.example.ui.theme.ElectricMint
+import com.example.ui.theme.WarmGoldAccent
+import java.util.Locale
+
+fun categoryIcon(category: InvestmentCategory): ImageVector =
+  when (category) {
+    InvestmentCategory.DIVIDEND_STOCK -> Icons.Rounded.ShowChart
+    InvestmentCategory.PPF -> Icons.Rounded.AccountBalance
+    InvestmentCategory.INVESTMENT_PLAN -> Icons.Rounded.AutoGraph
+    InvestmentCategory.LIQUID_FUND -> Icons.Rounded.Savings
+    InvestmentCategory.OTHER -> Icons.Rounded.Category
+  }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -83,14 +101,14 @@ fun OverviewScreen(
   ) {
     LazyColumn(
       modifier = Modifier.widthIn(max = 720.dp).fillMaxSize(),
-      contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+      contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 112.dp),
       verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-      // Hero Portfolio Summary Card
+      // Modern Hero Wealth Card with ambient glow
       item {
-        Card(
-          shape = MaterialTheme.shapes.large,
-          elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        Surface(
+          shape = MaterialTheme.shapes.extraLarge,
+          shadowElevation = 6.dp,
           modifier = Modifier.fillMaxWidth().animateContentSize(),
         ) {
           Box(
@@ -98,32 +116,65 @@ fun OverviewScreen(
               Modifier.fillMaxWidth()
                 .background(
                   Brush.linearGradient(
-                    colors = listOf(Color(0xFF0A3D2E), Color(0xFF0F5E47), Color(0xFF176B50))
+                    colors = listOf(Color(0xFF071E17), Color(0xFF0C3629), Color(0xFF104938))
                   )
                 )
-                .padding(20.dp)
+                .drawBehind {
+                  drawCircle(
+                    brush =
+                      Brush.radialGradient(
+                        colors = listOf(Color(0x382EE59D), Color.Transparent),
+                        center = Offset(size.width * 0.92f, size.height * 0.12f),
+                        radius = size.width * 0.52f,
+                      ),
+                    center = Offset(size.width * 0.92f, size.height * 0.12f),
+                    radius = size.width * 0.52f,
+                  )
+                  drawCircle(
+                    brush =
+                      Brush.radialGradient(
+                        colors = listOf(Color(0x22F5C563), Color.Transparent),
+                        center = Offset(size.width * 0.10f, size.height * 0.95f),
+                        radius = size.width * 0.40f,
+                      ),
+                    center = Offset(size.width * 0.10f, size.height * 0.95f),
+                    radius = size.width * 0.40f,
+                  )
+                }
+                .padding(22.dp)
           ) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
               Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
               ) {
                 Text(
-                  text = "TOTAL INVESTED",
+                  text = "NET INVESTED CAPITAL",
                   style = MaterialTheme.typography.labelSmall,
-                  color = Color(0xFFBDE6D5),
+                  color = Color(0xFF9ED5C2),
                 )
                 Surface(
-                  color = Color(0x28FFFFFF),
+                  color = Color(0x22FFFFFF),
                   shape = RoundedCornerShape(50),
                 ) {
-                  Text(
-                    text = formatYearMonthLabel(data.currentMonth),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Color.White,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                  )
+                  Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                  ) {
+                    Icon(
+                      imageVector = Icons.Rounded.CalendarMonth,
+                      contentDescription = null,
+                      tint = ElectricMint,
+                      modifier = Modifier.size(13.dp),
+                    )
+                    Spacer(Modifier.width(5.dp))
+                    Text(
+                      text = formatYearMonthLabel(data.currentMonth),
+                      style = MaterialTheme.typography.labelMedium,
+                      color = Color.White,
+                    )
+                  }
                 }
               }
 
@@ -134,29 +185,29 @@ fun OverviewScreen(
                 modifier = Modifier.testTag("total_invested_text"),
               )
 
-              // This Month's Contribution Progress
-              Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+              // Monthly Contribution Goal Bar
+              Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Row(
                   modifier = Modifier.fillMaxWidth(),
                   horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                   Text(
-                    text = "Logged this month",
+                    text = "This month's contributions",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFFD5EBE2),
+                    color = Color(0xFFBFE3D6),
                   )
                   Text(
                     text =
                       "${currency.format(data.loggedThisMonth)} / ${currency.format(data.totalMonthlyTarget)}",
                     style =
-                      MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                      MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                     color = Color.White,
                   )
                 }
                 LinearProgressIndicator(
                   progress = { monthProgress },
-                  color = Color(0xFFF3C669),
-                  trackColor = Color(0x38FFFFFF),
+                  color = ElectricMint,
+                  trackColor = Color(0x2EFFFFFF),
                   strokeCap = StrokeCap.Round,
                   modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
                 )
@@ -164,8 +215,8 @@ fun OverviewScreen(
 
               // Projection Preview Strip
               Surface(
-                color = Color(0x22FFFFFF),
-                shape = RoundedCornerShape(14.dp),
+                color = Color(0x1BFFFFFF),
+                shape = RoundedCornerShape(18.dp),
                 onClick = onOpenProjectionsClick,
                 modifier = Modifier.fillMaxWidth().testTag("projection_preview_card"),
               ) {
@@ -174,37 +225,65 @@ fun OverviewScreen(
                   horizontalArrangement = Arrangement.SpaceBetween,
                   verticalAlignment = Alignment.CenterVertically,
                 ) {
-                  Column {
-                    Text(
-                      text = "${data.projectionSummary.horizonYears}-Year Projected Corpus",
-                      style = MaterialTheme.typography.labelMedium,
-                      color = Color(0xFFD5EBE2),
-                    )
-                    Text(
-                      text = currency.formatCompact(data.projectionSummary.projectedCorpus),
-                      style =
-                        MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                      color = Color(0xFFF7D58B),
-                    )
-                  }
                   Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                      text = "Simulate",
-                      style = MaterialTheme.typography.labelLarge,
-                      color = Color.White,
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Icon(
-                      imageVector = Icons.Rounded.ArrowForward,
-                      contentDescription = "Open projections",
-                      tint = Color.White,
-                      modifier = Modifier.size(18.dp),
-                    )
+                    Box(
+                      modifier =
+                        Modifier.size(36.dp).clip(CircleShape).background(Color(0x28F5C563)),
+                      contentAlignment = Alignment.Center,
+                    ) {
+                      Icon(
+                        imageVector = Icons.Rounded.TrendingUp,
+                        contentDescription = null,
+                        tint = WarmGoldAccent,
+                        modifier = Modifier.size(18.dp),
+                      )
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Column {
+                      Text(
+                        text = "${data.projectionSummary.horizonYears}-Year Forecast",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Color(0xFFC2E3D7),
+                      )
+                      Text(
+                        text = currency.formatCompact(data.projectionSummary.projectedCorpus),
+                        style =
+                          MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        color = WarmGoldAccent,
+                      )
+                    }
+                  }
+                  Surface(
+                    color = Color(0x22FFFFFF),
+                    shape = RoundedCornerShape(50),
+                  ) {
+                    Row(
+                      modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                      verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                      Text(
+                        text =
+                          String.format(
+                            Locale.US,
+                            "%.1fx",
+                            data.projectionSummary.wealthMultiplier,
+                          ),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = ElectricMint,
+                      )
+                      Spacer(Modifier.width(4.dp))
+                      Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                        contentDescription = "Open projections",
+                        tint = Color.White,
+                        modifier = Modifier.size(15.dp),
+                      )
+                    }
                   }
                 }
               }
 
-              // Primary Action Row
+              // Pill Action Buttons
               Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -214,9 +293,9 @@ fun OverviewScreen(
                   colors =
                     ButtonDefaults.buttonColors(
                       containerColor = Color.White,
-                      contentColor = Color(0xFF0A3D2E),
+                      contentColor = Color(0xFF071E17),
                     ),
-                  shape = RoundedCornerShape(14.dp),
+                  shape = RoundedCornerShape(50),
                   modifier = Modifier.weight(1f).height(48.dp).testTag("add_investment_button"),
                 ) {
                   Icon(
@@ -225,7 +304,7 @@ fun OverviewScreen(
                     modifier = Modifier.size(18.dp),
                   )
                   Spacer(Modifier.width(6.dp))
-                  Text("Add Plan", style = MaterialTheme.typography.labelLarge)
+                  Text("New Plan", style = MaterialTheme.typography.labelLarge)
                 }
 
                 if (data.activePlans.isNotEmpty()) {
@@ -233,12 +312,18 @@ fun OverviewScreen(
                     onClick = { onLogContributionClick(null) },
                     colors =
                       ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFFF3C669),
-                        contentColor = Color(0xFF281A00),
+                        containerColor = ElectricMint,
+                        contentColor = Color(0xFF04251A),
                       ),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(50),
                     modifier = Modifier.weight(1f).height(48.dp).testTag("quick_log_button"),
                   ) {
+                    Icon(
+                      imageVector = Icons.Rounded.Payments,
+                      contentDescription = null,
+                      modifier = Modifier.size(17.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
                     Text("Log Month", style = MaterialTheme.typography.labelLarge)
                   }
                 }
@@ -249,32 +334,32 @@ fun OverviewScreen(
       }
 
       if (data.activePlans.isEmpty()) {
-        // Illustrated Empty State with Quick Starters
         item {
-          Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+          Surface(
+            color = MaterialTheme.colorScheme.surface,
             shape = MaterialTheme.shapes.large,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            tonalElevation = 1.dp,
+            shadowElevation = 2.dp,
             modifier = Modifier.fillMaxWidth(),
           ) {
             Column(
               modifier = Modifier.padding(20.dp),
-              verticalArrangement = Arrangement.spacedBy(12.dp),
+              verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
               Image(
                 painter = painterResource(id = R.drawable.img_wealth_hero_1797162791056),
                 contentDescription = stringResource(R.string.cd_app_hero),
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().height(120.dp).clip(MaterialTheme.shapes.medium),
+                modifier = Modifier.fillMaxWidth().height(130.dp).clip(MaterialTheme.shapes.medium),
               )
               Text(
-                text = "Start building your monthly wealth plan",
+                text = "Build your monthly wealth engine",
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
               )
               Text(
                 text =
-                  "Add the assets you invest in each month—dividend stocks, PPF, mutual fund SIPs, liquid funds, or anything else—to track contributions and forecast long-term returns.",
+                  "Pick an asset class below to set your monthly target, opening balance, and expected return rate.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -283,19 +368,29 @@ fun OverviewScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
               ) {
                 InvestmentCategory.entries.forEach { cat ->
-                  OutlinedButton(
+                  Surface(
                     onClick = { onAddInvestmentClick(cat) },
+                    color = cat.accentColor.copy(alpha = 0.12f),
                     shape = RoundedCornerShape(50),
                     modifier = Modifier.height(48.dp),
                   ) {
-                    Icon(
-                      imageVector = Icons.Rounded.Add,
-                      contentDescription = null,
-                      modifier = Modifier.size(16.dp),
-                      tint = cat.accentColor,
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(cat.displayName)
+                    Row(
+                      modifier = Modifier.padding(horizontal = 14.dp),
+                      verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                      Icon(
+                        imageVector = categoryIcon(cat),
+                        contentDescription = null,
+                        tint = cat.accentColor,
+                        modifier = Modifier.size(17.dp),
+                      )
+                      Spacer(Modifier.width(6.dp))
+                      Text(
+                        text = cat.displayName,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = cat.accentColor,
+                      )
+                    }
                   }
                 }
               }
@@ -303,10 +398,35 @@ fun OverviewScreen(
           }
         }
       } else {
-        // This Month's Contribution Checklist
+        // Quick Insights 2-column strip
         item {
           Row(
             modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+          ) {
+            InsightMiniCard(
+              label = "Monthly Goal",
+              value = currency.format(data.totalMonthlyTarget),
+              subtitle = "${data.activePlans.size} active plans",
+              icon = Icons.Rounded.Payments,
+              accent = MaterialTheme.colorScheme.primary,
+              modifier = Modifier.weight(1f),
+            )
+            InsightMiniCard(
+              label = "Projected Gains",
+              value = "+${currency.formatCompact(data.projectionSummary.projectedGains)}",
+              subtitle = "In ${data.projectionSummary.horizonYears} years",
+              icon = Icons.Rounded.TrendingUp,
+              accent = MaterialTheme.colorScheme.secondary,
+              modifier = Modifier.weight(1f),
+            )
+          }
+        }
+
+        // Monthly Checklist Header
+        item {
+          Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
           ) {
@@ -317,30 +437,32 @@ fun OverviewScreen(
             )
             val completedCount =
               data.activePlans.count { it.id in data.contributedPlanIdsThisMonth }
-            Text(
-              text = "$completedCount of ${data.activePlans.size} done",
-              style = MaterialTheme.typography.labelLarge,
-              color = MaterialTheme.colorScheme.primary,
-            )
+            Surface(
+              color = MaterialTheme.colorScheme.primaryContainer,
+              shape = RoundedCornerShape(50),
+            ) {
+              Text(
+                text = "$completedCount / ${data.activePlans.size} done",
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+              )
+            }
           }
         }
 
         items(data.activePlans, key = { it.id }) { plan ->
           val isLogged = plan.id in data.contributedPlanIdsThisMonth
           val cat = plan.categoryEnum()
-          Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+          Surface(
+            color = MaterialTheme.colorScheme.surface,
             shape = MaterialTheme.shapes.medium,
-            border =
-              BorderStroke(
-                1.dp,
-                if (isLogged) MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
-                else MaterialTheme.colorScheme.outlineVariant,
-              ),
+            tonalElevation = 1.dp,
+            shadowElevation = 2.dp,
             modifier = Modifier.fillMaxWidth(),
           ) {
             Row(
-              modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+              modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
               verticalAlignment = Alignment.CenterVertically,
               horizontalArrangement = Arrangement.SpaceBetween,
             ) {
@@ -348,35 +470,46 @@ fun OverviewScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.weight(1f),
               ) {
-                Icon(
-                  imageVector =
-                    if (isLogged) Icons.Rounded.CheckCircle
-                    else Icons.Rounded.RadioButtonUnchecked,
-                  contentDescription = if (isLogged) "Logged this month" else "Pending this month",
-                  tint =
-                    if (isLogged) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.outline,
-                  modifier = Modifier.size(24.dp),
-                )
-                Spacer(Modifier.width(12.dp))
-                Column {
-                  Text(
-                    text = plan.name,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
+                Box(
+                  modifier =
+                    Modifier.size(42.dp)
+                      .clip(CircleShape)
+                      .background(cat.accentColor.copy(alpha = 0.14f)),
+                  contentAlignment = Alignment.Center,
+                ) {
+                  Icon(
+                    imageVector = categoryIcon(cat),
+                    contentDescription = null,
+                    tint = cat.accentColor,
+                    modifier = Modifier.size(20.dp),
                   )
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                   Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                      modifier =
-                        Modifier.size(8.dp).clip(CircleShape).background(cat.accentColor)
+                    Text(
+                      text = plan.name,
+                      style = MaterialTheme.typography.titleSmall,
+                      color = MaterialTheme.colorScheme.onSurface,
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text(
-                      text = "${cat.shortLabel} • Target ${currency.format(plan.monthlyTarget)}/mo",
-                      style = MaterialTheme.typography.bodyMedium,
-                      color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Icon(
+                      imageVector =
+                        if (isLogged) Icons.Rounded.CheckCircle
+                        else Icons.Rounded.RadioButtonUnchecked,
+                      contentDescription =
+                        if (isLogged) "Logged this month" else "Pending this month",
+                      tint =
+                        if (isLogged) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.outlineVariant,
+                      modifier = Modifier.size(16.dp),
                     )
                   }
+                  Text(
+                    text = "${cat.shortLabel} · ${currency.format(plan.monthlyTarget)}/mo",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                  )
                 }
               }
 
@@ -388,24 +521,26 @@ fun OverviewScreen(
                   Text("Add More")
                 }
               } else {
-                FilledTonalButton(
+                Button(
                   onClick = { onLogContributionClick(plan) },
-                  shape = RoundedCornerShape(12.dp),
-                  modifier = Modifier.height(48.dp),
+                  shape = RoundedCornerShape(50),
+                  contentPadding = PaddingValues(horizontal = 18.dp),
+                  modifier = Modifier.height(42.dp),
                 ) {
-                  Text("Log")
+                  Text("Log", style = MaterialTheme.typography.labelLarge)
                 }
               }
             }
           }
         }
 
-        // Category Allocation Card
+        // Asset Allocation Card
         item {
-          Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+          Surface(
+            color = MaterialTheme.colorScheme.surface,
             shape = MaterialTheme.shapes.large,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            tonalElevation = 1.dp,
+            shadowElevation = 2.dp,
             modifier = Modifier.fillMaxWidth(),
           ) {
             Column(
@@ -427,8 +562,59 @@ fun OverviewScreen(
           }
         }
       }
+    }
+  }
+}
 
-      item { Spacer(Modifier.height(72.dp)) }
+@Composable
+private fun InsightMiniCard(
+  label: String,
+  value: String,
+  subtitle: String,
+  icon: ImageVector,
+  accent: Color,
+  modifier: Modifier = Modifier,
+) {
+  Surface(
+    color = MaterialTheme.colorScheme.surface,
+    shape = MaterialTheme.shapes.medium,
+    tonalElevation = 1.dp,
+    shadowElevation = 2.dp,
+    modifier = modifier,
+  ) {
+    Column(
+      modifier = Modifier.padding(16.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      Box(
+        modifier =
+          Modifier.size(34.dp).clip(CircleShape).background(accent.copy(alpha = 0.14f)),
+        contentAlignment = Alignment.Center,
+      ) {
+        Icon(
+          imageVector = icon,
+          contentDescription = null,
+          tint = accent,
+          modifier = Modifier.size(18.dp),
+        )
+      }
+      Column {
+        Text(
+          text = label,
+          style = MaterialTheme.typography.labelMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+          text = value,
+          style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+          color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+          text = subtitle,
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
     }
   }
 }

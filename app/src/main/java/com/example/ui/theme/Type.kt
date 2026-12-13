@@ -28,9 +28,10 @@ val WealthFlowTypography =
       TextStyle(
         fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 34.sp,
-        lineHeight = 40.sp,
-        letterSpacing = (-0.5).sp,
+        fontSize = 36.sp,
+        lineHeight = 42.sp,
+        letterSpacing = (-0.8).sp,
+        fontFeatureSettings = "tnum",
       ),
     headlineMedium =
       TextStyle(
@@ -38,7 +39,8 @@ val WealthFlowTypography =
         fontWeight = FontWeight.Bold,
         fontSize = 26.sp,
         lineHeight = 32.sp,
-        letterSpacing = (-0.25).sp,
+        letterSpacing = (-0.4).sp,
+        fontFeatureSettings = "tnum",
       ),
     headlineSmall =
       TextStyle(
@@ -46,6 +48,8 @@ val WealthFlowTypography =
         fontWeight = FontWeight.SemiBold,
         fontSize = 22.sp,
         lineHeight = 28.sp,
+        letterSpacing = (-0.25).sp,
+        fontFeatureSettings = "tnum",
       ),
     titleLarge =
       TextStyle(
@@ -53,6 +57,7 @@ val WealthFlowTypography =
         fontWeight = FontWeight.SemiBold,
         fontSize = 19.sp,
         lineHeight = 25.sp,
+        fontFeatureSettings = "tnum",
       ),
     titleMedium =
       TextStyle(
@@ -60,6 +65,7 @@ val WealthFlowTypography =
         fontWeight = FontWeight.SemiBold,
         fontSize = 16.sp,
         lineHeight = 22.sp,
+        fontFeatureSettings = "tnum",
       ),
     titleSmall =
       TextStyle(
@@ -67,6 +73,7 @@ val WealthFlowTypography =
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 20.sp,
+        fontFeatureSettings = "tnum",
       ),
     bodyLarge =
       TextStyle(
@@ -88,6 +95,7 @@ val WealthFlowTypography =
         fontWeight = FontWeight.SemiBold,
         fontSize = 13.sp,
         lineHeight = 18.sp,
+        fontFeatureSettings = "tnum",
       ),
     labelMedium =
       TextStyle(
@@ -95,12 +103,14 @@ val WealthFlowTypography =
         fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         lineHeight = 16.sp,
+        fontFeatureSettings = "tnum",
       ),
     labelSmall =
       TextStyle(
         fontFamily = PlusJakartaSansFamily,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 11.sp,
-        lineHeight = 15.sp,
+        lineHeight = 14.sp,
+        letterSpacing = 0.6.sp,
       ),
   )

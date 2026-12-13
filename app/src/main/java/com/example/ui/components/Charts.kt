@@ -58,7 +58,7 @@ fun CategoryDonutChart(
   val animatedProgress by
     animateFloatAsState(
       targetValue = 1f,
-      animationSpec = tween(durationMillis = 600),
+      animationSpec = tween(durationMillis = 700),
       label = "donut_sweep",
     )
 
@@ -68,12 +68,12 @@ fun CategoryDonutChart(
     horizontalArrangement = Arrangement.spacedBy(20.dp),
   ) {
     Box(
-      modifier = Modifier.size(144.dp),
+      modifier = Modifier.size(138.dp),
       contentAlignment = Alignment.Center,
     ) {
       val trackColor = MaterialTheme.colorScheme.surfaceVariant
-      Canvas(modifier = Modifier.size(144.dp)) {
-        val strokeWidth = 20.dp.toPx()
+      Canvas(modifier = Modifier.size(138.dp)) {
+        val strokeWidth = 17.dp.toPx()
         val diameter = size.minDimension - strokeWidth
         val topLeft = Offset(strokeWidth / 2f, strokeWidth / 2f)
         val arcSize = Size(diameter, diameter)
@@ -90,7 +90,7 @@ fun CategoryDonutChart(
           )
         } else {
           var startAngle = -90f
-          val gapAngle = if (breakdowns.size > 1) 3.5f else 0f
+          val gapAngle = if (breakdowns.size > 1) 4.5f else 0f
           breakdowns.forEach { item ->
             val rawSweep = item.shareFraction * 360f * animatedProgress
             val sweep = (rawSweep - gapAngle).coerceAtLeast(2f)
@@ -110,7 +110,7 @@ fun CategoryDonutChart(
 
       Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-          text = totalSubtitle,
+          text = totalSubtitle.uppercase(),
           style = MaterialTheme.typography.labelSmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -124,45 +124,60 @@ fun CategoryDonutChart(
 
     Column(
       modifier = Modifier.weight(1f),
-      verticalArrangement = Arrangement.spacedBy(8.dp),
+      verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
       if (breakdowns.isEmpty()) {
         Text(
-          text = "Add your first investment to see allocation across asset classes.",
+          text = "Add a plan to see your asset mix.",
           style = MaterialTheme.typography.bodyMedium,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       } else {
         breakdowns.forEach { item ->
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-          ) {
+          val pct = (item.shareFraction * 100f).roundToInt()
+          Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(
+              modifier = Modifier.fillMaxWidth(),
               verticalAlignment = Alignment.CenterVertically,
-              modifier = Modifier.weight(1f),
+              horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+              Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f),
+              ) {
+                Box(
+                  modifier =
+                    Modifier.size(8.dp).clip(CircleShape).background(item.category.accentColor)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                  text = item.category.shortLabel,
+                  style = MaterialTheme.typography.labelLarge,
+                  color = MaterialTheme.colorScheme.onSurface,
+                  maxLines = 1,
+                )
+              }
+              Text(
+                text = "${currency.formatCompact(item.totalInvested)} · $pct%",
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            }
+            Box(
+              modifier =
+                Modifier.fillMaxWidth()
+                  .height(4.dp)
+                  .clip(RoundedCornerShape(50))
+                  .background(MaterialTheme.colorScheme.surfaceVariant)
             ) {
               Box(
                 modifier =
-                  Modifier.size(10.dp)
-                    .clip(CircleShape)
+                  Modifier.fillMaxWidth(item.shareFraction.coerceIn(0.04f, 1f))
+                    .height(4.dp)
+                    .clip(RoundedCornerShape(50))
                     .background(item.category.accentColor)
               )
-              Spacer(Modifier.width(8.dp))
-              Text(
-                text = item.category.shortLabel,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-              )
             }
-            val pct = (item.shareFraction * 100f).roundToInt()
-            Text(
-              text = "${currency.formatCompact(item.totalInvested)} ($pct%)",
-              style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
           }
         }
       }
@@ -184,61 +199,62 @@ fun ProjectionGrowthChart(
 
   val primaryLineColor = MaterialTheme.colorScheme.primary
   val principalLineColor = MaterialTheme.colorScheme.secondary
-  val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+  val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+  val surfaceColor = MaterialTheme.colorScheme.surface
 
   val maxValue =
     remember(points) {
-      max(1.0, points.maxOf { max(it.projectedValue, it.totalContributed) } * 1.08)
+      max(1.0, points.maxOf { max(it.projectedValue, it.totalContributed) } * 1.1)
     }
 
   Column(modifier = modifier.fillMaxWidth()) {
-    // Interactive scrubbed milestone pill
+    // Sleek scrubbed milestone header pill
     Surface(
-      color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-      shape = RoundedCornerShape(14.dp),
+      color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+      shape = RoundedCornerShape(16.dp),
       modifier = Modifier.fillMaxWidth(),
     ) {
       Row(
-        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Column {
           Text(
-            text = if (activePoint.year == 0) "Today" else "Year ${activePoint.year}",
-            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-          )
-          Text(
-            text = "Invested: ${currency.formatCompact(activePoint.totalContributed)}",
-            style = MaterialTheme.typography.bodyMedium,
+            text = if (activePoint.year == 0) "STARTING POINT" else "YEAR ${activePoint.year} ESTIMATE",
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          Spacer(Modifier.height(2.dp))
+          Text(
+            text = "Invested ${currency.formatCompact(activePoint.totalContributed)}",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
           )
         }
         Column(horizontalAlignment = Alignment.End) {
           Text(
             text = currency.formatCompact(activePoint.projectedValue),
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.primary,
           )
           Text(
             text = "+${currency.formatCompact(activePoint.totalGains)} returns",
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.secondary,
           )
         }
       }
     }
 
-    Spacer(Modifier.height(12.dp))
+    Spacer(Modifier.height(14.dp))
 
     Row(
       modifier = Modifier.fillMaxWidth(),
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      // Y-axis compact labels
       Column(
-        modifier = Modifier.height(180.dp).padding(end = 8.dp),
+        modifier = Modifier.height(190.dp).padding(end = 10.dp),
         verticalArrangement = Arrangement.SpaceBetween,
       ) {
         Text(
@@ -261,7 +277,7 @@ fun ProjectionGrowthChart(
       Canvas(
         modifier =
           Modifier.weight(1f)
-            .height(180.dp)
+            .height(190.dp)
             .pointerInput(points.size) {
               detectTapGestures { offset ->
                 val ratio = (offset.x / size.width.toFloat()).coerceIn(0f, 1f)
@@ -278,11 +294,10 @@ fun ProjectionGrowthChart(
       ) {
         val w = size.width
         val h = size.height
-        val padTop = 8.dp.toPx()
-        val padBottom = 8.dp.toPx()
+        val padTop = 10.dp.toPx()
+        val padBottom = 10.dp.toPx()
         val usableH = (h - padTop - padBottom).coerceAtLeast(1f)
 
-        // Horizontal gridlines
         for (step in 0..2) {
           val y = padTop + usableH * (step / 2f)
           drawLine(
@@ -290,7 +305,7 @@ fun ProjectionGrowthChart(
             start = Offset(0f, y),
             end = Offset(w, y),
             strokeWidth = 1.dp.toPx(),
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f)),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 8f)),
           )
         }
 
@@ -302,79 +317,87 @@ fun ProjectionGrowthChart(
           return padTop + usableH * (1f - norm)
         }
 
-        val valuePath = Path()
-        val areaPath = Path()
-        val contribPath = Path()
+        val valuePts = points.mapIndexed { idx, pt -> Offset(xFor(idx), yFor(pt.projectedValue)) }
+        val contribPts = points.mapIndexed { idx, pt -> Offset(xFor(idx), yFor(pt.totalContributed)) }
 
-        points.forEachIndexed { idx, pt ->
-          val x = xFor(idx)
-          val yVal = yFor(pt.projectedValue)
-          val yContrib = yFor(pt.totalContributed)
-          if (idx == 0) {
-            valuePath.moveTo(x, yVal)
-            areaPath.moveTo(x, h - padBottom)
-            areaPath.lineTo(x, yVal)
-            contribPath.moveTo(x, yContrib)
-          } else {
-            valuePath.lineTo(x, yVal)
-            areaPath.lineTo(x, yVal)
-            contribPath.lineTo(x, yContrib)
+        fun smoothPath(pts: List<Offset>): Path {
+          val path = Path()
+          if (pts.isEmpty()) return path
+          path.moveTo(pts.first().x, pts.first().y)
+          for (i in 1 until pts.size) {
+            val prev = pts[i - 1]
+            val curr = pts[i]
+            val ctrlX = (prev.x + curr.x) / 2f
+            path.cubicTo(ctrlX, prev.y, ctrlX, curr.y, curr.x, curr.y)
           }
-          if (idx == points.lastIndex) {
-            areaPath.lineTo(x, h - padBottom)
-            areaPath.close()
-          }
+          return path
         }
 
-        // Translucent gradient under projected curve
+        val valuePath = smoothPath(valuePts)
+        val contribPath = smoothPath(contribPts)
+
+        val areaPath =
+          Path().apply {
+            addPath(valuePath)
+            lineTo(valuePts.last().x, h - padBottom)
+            lineTo(valuePts.first().x, h - padBottom)
+            close()
+          }
+
         drawPath(
           path = areaPath,
           brush =
             Brush.verticalGradient(
-              colors = listOf(primaryLineColor.copy(alpha = 0.28f), Color.Transparent),
+              colors =
+                listOf(
+                  primaryLineColor.copy(alpha = 0.30f),
+                  primaryLineColor.copy(alpha = 0.05f),
+                  Color.Transparent,
+                ),
               startY = padTop,
               endY = h,
             ),
         )
 
-        // Contributed principal dashed curve
         drawPath(
           path = contribPath,
           color = principalLineColor,
           style =
             Stroke(
-              width = 2.2.dp.toPx(),
+              width = 2.dp.toPx(),
               cap = StrokeCap.Round,
               join = StrokeJoin.Round,
-              pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f)),
+              pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)),
             ),
         )
 
-        // Projected value solid curve
         drawPath(
           path = valuePath,
           color = primaryLineColor,
-          style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+          style = Stroke(width = 3.2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
         )
 
-        // Active marker
-        val activeX = xFor(safeIndex)
-        val activeY = yFor(activePoint.projectedValue)
+        val activePos = valuePts[safeIndex]
         drawLine(
-          color = primaryLineColor.copy(alpha = 0.45f),
-          start = Offset(activeX, padTop),
-          end = Offset(activeX, h - padBottom),
+          color = primaryLineColor.copy(alpha = 0.35f),
+          start = Offset(activePos.x, padTop),
+          end = Offset(activePos.x, h - padBottom),
           strokeWidth = 1.5.dp.toPx(),
         )
         drawCircle(
           color = primaryLineColor.copy(alpha = 0.22f),
-          radius = 10.dp.toPx(),
-          center = Offset(activeX, activeY),
+          radius = 11.dp.toPx(),
+          center = activePos,
+        )
+        drawCircle(
+          color = surfaceColor,
+          radius = 6.dp.toPx(),
+          center = activePos,
         )
         drawCircle(
           color = primaryLineColor,
-          radius = 5.dp.toPx(),
-          center = Offset(activeX, activeY),
+          radius = 4.dp.toPx(),
+          center = activePos,
         )
       }
     }
@@ -382,7 +405,7 @@ fun ProjectionGrowthChart(
     Spacer(Modifier.height(6.dp))
 
     Row(
-      modifier = Modifier.fillMaxWidth().padding(start = 42.dp),
+      modifier = Modifier.fillMaxWidth().padding(start = 46.dp),
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
       val midYear = points[points.size / 2].year
@@ -406,7 +429,7 @@ fun ProjectionGrowthChart(
     Spacer(Modifier.height(10.dp))
 
     Row(
-      horizontalArrangement = Arrangement.spacedBy(16.dp),
+      horizontalArrangement = Arrangement.spacedBy(18.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
       ChartLegendItem(color = primaryLineColor, label = "Projected Corpus")
@@ -418,7 +441,7 @@ fun ProjectionGrowthChart(
 @Composable
 private fun ChartLegendItem(color: Color, label: String) {
   Row(verticalAlignment = Alignment.CenterVertically) {
-    Box(modifier = Modifier.size(10.dp).clip(CircleShape).background(color))
+    Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(color))
     Spacer(Modifier.width(6.dp))
     Text(
       text = label,

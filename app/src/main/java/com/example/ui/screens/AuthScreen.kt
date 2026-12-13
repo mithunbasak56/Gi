@@ -12,10 +12,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -30,8 +30,6 @@ import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.ShowChart
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -61,6 +59,8 @@ import androidx.credentials.CredentialManager
 import com.example.R
 import com.example.auth.attemptAutoSignIn
 import com.example.auth.onGoogleSignInClicked
+import com.example.ui.theme.ElectricMint
+import com.example.ui.theme.WarmGoldAccent
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -93,33 +93,56 @@ fun AuthScreen(
     modifier =
       modifier
         .fillMaxSize()
-        .background(MaterialTheme.colorScheme.background)
-        .statusBarsPadding()
-        .navigationBarsPadding(),
+        .background(
+          Brush.verticalGradient(
+            colors = listOf(Color(0xFF061B15), Color(0xFF0B2A20), Color(0xFF071410))
+          )
+        ),
     contentAlignment = Alignment.Center,
   ) {
+    // Top seamless editorial hero banner fade
+    Image(
+      painter = painterResource(id = R.drawable.img_wealth_hero_1797162791056),
+      contentDescription = stringResource(R.string.cd_app_hero),
+      contentScale = ContentScale.Crop,
+      alpha = 0.55f,
+      modifier = Modifier.fillMaxWidth().height(340.dp).align(Alignment.TopCenter),
+    )
+    Box(
+      modifier =
+        Modifier.fillMaxWidth()
+          .height(350.dp)
+          .align(Alignment.TopCenter)
+          .background(
+            Brush.verticalGradient(
+              colors = listOf(Color(0x33061B15), Color(0xCC09221A), Color(0xFF09221A))
+            )
+          )
+    )
+
     Column(
       modifier =
         Modifier.widthIn(max = 560.dp)
           .fillMaxSize()
+          .statusBarsPadding()
+          .navigationBarsPadding()
           .verticalScroll(rememberScrollState())
           .padding(horizontal = 24.dp, vertical = 20.dp),
       verticalArrangement = Arrangement.SpaceBetween,
     ) {
       Column {
-        // Brand Badge
         Row(verticalAlignment = Alignment.CenterVertically) {
           Surface(
-            color = MaterialTheme.colorScheme.primary,
+            color = ElectricMint,
             shape = RoundedCornerShape(14.dp),
-            modifier = Modifier.size(44.dp),
+            modifier = Modifier.size(42.dp),
           ) {
             Box(contentAlignment = Alignment.Center) {
               Icon(
                 imageVector = Icons.Rounded.AutoGraph,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(24.dp),
+                tint = Color(0xFF04251A),
+                modifier = Modifier.size(22.dp),
               )
             }
           }
@@ -127,123 +150,85 @@ fun AuthScreen(
           Column {
             Text(
               text = stringResource(R.string.app_name),
-              style = MaterialTheme.typography.titleLarge,
-              color = MaterialTheme.colorScheme.onBackground,
+              style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+              color = Color.White,
             )
             Text(
               text = stringResource(R.string.tagline),
               style = MaterialTheme.typography.bodyMedium,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              color = Color(0xFF9AC5B6),
             )
           }
         }
 
-        Spacer(Modifier.height(24.dp))
-
-        // Hero Card with generated wealth artwork
-        Card(
-          shape = MaterialTheme.shapes.large,
-          elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-          modifier = Modifier.fillMaxWidth(),
-        ) {
-          Box(modifier = Modifier.fillMaxWidth().height(210.dp)) {
-            Image(
-              painter = painterResource(id = R.drawable.img_wealth_hero_1797162791056),
-              contentDescription = stringResource(R.string.cd_app_hero),
-              contentScale = ContentScale.Crop,
-              modifier = Modifier.fillMaxSize(),
-            )
-            Box(
-              modifier =
-                Modifier.fillMaxSize()
-                  .background(
-                    Brush.verticalGradient(
-                      colors = listOf(Color.Transparent, Color(0xCC06281E))
-                    )
-                  )
-            )
-            Column(
-              modifier = Modifier.align(Alignment.BottomStart).padding(20.dp)
-            ) {
-              Text(
-                text = "Every monthly rupee, compounded with clarity.",
-                style = MaterialTheme.typography.headlineSmall,
-                color = Color.White,
-              )
-              Spacer(Modifier.height(6.dp))
-              Text(
-                text =
-                  "Save monthly contributions and forecast future wealth across every asset.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color(0xFFD5EBE2),
-              )
-            }
-          }
-        }
-
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(64.dp))
 
         Text(
-          text = "TRACKED ASSET CLASSES",
-          style = MaterialTheme.typography.labelSmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          text = "Track every monthly investment.\nProject your future wealth.",
+          style = MaterialTheme.typography.displaySmall,
+          color = Color.White,
         )
-        Spacer(Modifier.height(10.dp))
+
+        Spacer(Modifier.height(14.dp))
+
+        Text(
+          text =
+            "Save monthly contributions across dividend stocks, PPF, investment plans, and liquid funds—with real-time compounding projections.",
+          style = MaterialTheme.typography.bodyLarge,
+          color = Color(0xFFC2DDD3),
+        )
+
+        Spacer(Modifier.height(26.dp))
 
         FlowRow(
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-          verticalArrangement = Arrangement.spacedBy(8.dp),
+          horizontalArrangement = Arrangement.spacedBy(10.dp),
+          verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-          FeaturePill(Icons.Rounded.ShowChart, "Dividend Stocks")
-          FeaturePill(Icons.Rounded.AccountBalance, "PPF")
-          FeaturePill(Icons.Rounded.AutoGraph, "Investment Plans")
-          FeaturePill(Icons.Rounded.Savings, "Liquid Funds")
+          GlassFeaturePill(Icons.Rounded.ShowChart, "Dividend Stocks", ElectricMint)
+          GlassFeaturePill(Icons.Rounded.AccountBalance, "PPF", Color(0xFF60A5FA))
+          GlassFeaturePill(Icons.Rounded.AutoGraph, "Investment Plans", Color(0xFFA78BFA))
+          GlassFeaturePill(Icons.Rounded.Savings, "Liquid Funds", WarmGoldAccent)
         }
+      }
 
-        Spacer(Modifier.height(20.dp))
+      Spacer(Modifier.height(32.dp))
 
+      Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Surface(
-          color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-          shape = MaterialTheme.shapes.medium,
+          color = Color(0x18FFFFFF),
+          shape = RoundedCornerShape(18.dp),
           modifier = Modifier.fillMaxWidth(),
         ) {
           Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
           ) {
             Box(
               modifier =
-                Modifier.size(36.dp)
-                  .clip(CircleShape)
-                  .background(MaterialTheme.colorScheme.primaryContainer),
+                Modifier.size(34.dp).clip(CircleShape).background(Color(0x2834DF9E)),
               contentAlignment = Alignment.Center,
             ) {
               Icon(
                 imageVector = Icons.Rounded.Lock,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                tint = ElectricMint,
                 modifier = Modifier.size(18.dp),
               )
             }
             Spacer(Modifier.width(12.dp))
             Text(
-              text =
-                "Your portfolio and monthly contribution logs sync privately to your personal cloud vault.",
+              text = "Private cloud vault synced automatically across your devices.",
               style = MaterialTheme.typography.bodyMedium,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              color = Color(0xFFD0E7DE),
             )
           }
         }
-      }
 
-      Spacer(Modifier.height(24.dp))
-
-      Column {
         if (errorMessage != null) {
           Surface(
             color = MaterialTheme.colorScheme.errorContainer,
-            shape = MaterialTheme.shapes.small,
-            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.fillMaxWidth(),
           ) {
             Text(
               text = errorMessage!!,
@@ -274,21 +259,21 @@ fun AuthScreen(
             )
           },
           enabled = !isSigningIn && !isCheckingSession,
-          shape = RoundedCornerShape(16.dp),
+          shape = RoundedCornerShape(50),
           colors =
             ButtonDefaults.buttonColors(
-              containerColor = MaterialTheme.colorScheme.primary,
-              contentColor = MaterialTheme.colorScheme.onPrimary,
+              containerColor = ElectricMint,
+              contentColor = Color(0xFF04251A),
             ),
           modifier =
             Modifier.fillMaxWidth()
-              .height(54.dp)
+              .height(56.dp)
               .testTag("google_sign_in_button"),
         ) {
           if (isSigningIn || isCheckingSession) {
             CircularProgressIndicator(
               modifier = Modifier.size(22.dp),
-              color = MaterialTheme.colorScheme.onPrimary,
+              color = Color(0xFF04251A),
               strokeWidth = 2.5.dp,
             )
             Spacer(Modifier.width(10.dp))
@@ -309,31 +294,26 @@ fun AuthScreen(
 }
 
 @Composable
-private fun FeaturePill(icon: ImageVector, label: String) {
+private fun GlassFeaturePill(icon: ImageVector, label: String, tint: Color) {
   Surface(
-    color = MaterialTheme.colorScheme.surface,
+    color = Color(0x1EFFFFFF),
     shape = RoundedCornerShape(50),
-    tonalElevation = 1.dp,
-    border = androidx.compose.foundation.BorderStroke(
-      1.dp,
-      MaterialTheme.colorScheme.outlineVariant,
-    ),
   ) {
     Row(
-      modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+      modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Icon(
         imageVector = icon,
         contentDescription = null,
-        tint = MaterialTheme.colorScheme.primary,
+        tint = tint,
         modifier = Modifier.size(16.dp),
       )
-      Spacer(Modifier.width(6.dp))
+      Spacer(Modifier.width(7.dp))
       Text(
         text = label,
         style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurface,
+        color = Color.White,
       )
     }
   }

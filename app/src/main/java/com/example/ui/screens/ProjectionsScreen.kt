@@ -1,6 +1,6 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,20 +12,30 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Payments
+import androidx.compose.material.icons.rounded.Savings
+import androidx.compose.material.icons.rounded.TrendingUp
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -63,49 +73,62 @@ fun ProjectionsScreen(
   Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
     LazyColumn(
       modifier = Modifier.widthIn(max = 720.dp).fillMaxSize(),
-      contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+      contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 112.dp),
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-      // Scope Selector (All Portfolio vs Specific Plan)
+      // Portfolio vs Plan Filter Pills
       item {
         Row(
           modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
           horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-          FilterChip(
+          SoftFilterPill(
+            label = "Entire Portfolio",
             selected = params.selectedPlanId == null,
             onClick = { onUpdateParams { it.copy(selectedPlanId = null) } },
-            label = { Text("Entire Portfolio") },
           )
           data.activePlans.forEach { plan ->
-            FilterChip(
+            SoftFilterPill(
+              label = plan.name,
               selected = params.selectedPlanId == plan.id,
               onClick = { onUpdateParams { it.copy(selectedPlanId = plan.id) } },
-              label = { Text(plan.name) },
             )
           }
         }
       }
 
-      // Time Horizon Selector Chips
+      // Segmented Horizon Pill Track
       item {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          Text(
-            text = "PROJECTION HORIZON",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
+        Surface(
+          color = MaterialTheme.colorScheme.surfaceVariant,
+          shape = RoundedCornerShape(50),
+          modifier = Modifier.fillMaxWidth(),
+        ) {
           Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth().padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
           ) {
             HORIZON_PRESETS.forEach { yrs ->
-              FilterChip(
-                selected = params.horizonYears == yrs,
+              val selected = params.horizonYears == yrs
+              Surface(
                 onClick = { onSelectHorizon(yrs) },
-                label = { Text("${yrs}Y") },
-                modifier = Modifier.testTag("horizon_chip_${yrs}"),
-              )
+                color =
+                  if (selected) MaterialTheme.colorScheme.surface
+                  else MaterialTheme.colorScheme.surfaceVariant,
+                shape = RoundedCornerShape(50),
+                shadowElevation = if (selected) 2.dp else 0.dp,
+                modifier = Modifier.weight(1f).height(38.dp).testTag("horizon_chip_${yrs}"),
+              ) {
+                Box(contentAlignment = Alignment.Center) {
+                  Text(
+                    text = "${yrs}Y",
+                    style = MaterialTheme.typography.labelLarge,
+                    color =
+                      if (selected) MaterialTheme.colorScheme.primary
+                      else MaterialTheme.colorScheme.onSurfaceVariant,
+                  )
+                }
+              }
             }
           }
         }
@@ -113,10 +136,11 @@ fun ProjectionsScreen(
 
       // Growth Chart Card
       item {
-        Card(
-          colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        Surface(
+          color = MaterialTheme.colorScheme.surface,
           shape = MaterialTheme.shapes.large,
-          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+          tonalElevation = 1.dp,
+          shadowElevation = 2.dp,
           modifier = Modifier.fillMaxWidth(),
         ) {
           Column(
@@ -124,7 +148,7 @@ fun ProjectionsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
           ) {
             Text(
-              text = "Projected Wealth Growth",
+              text = "Compound Growth Trajectory",
               style = MaterialTheme.typography.titleMedium,
               color = MaterialTheme.colorScheme.onSurface,
             )
@@ -153,9 +177,11 @@ fun ProjectionsScreen(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
           ) {
             MetricTile(
-              title = "Projected Corpus (${summary.horizonYears}Y)",
+              title = "${summary.horizonYears}Y Projected Corpus",
               value = currency.formatCompact(summary.projectedCorpus),
               subtitle = currency.format(summary.projectedCorpus),
+              icon = Icons.Rounded.AutoAwesome,
+              accent = MaterialTheme.colorScheme.primary,
               highlight = true,
               modifier = Modifier.weight(1f),
             )
@@ -164,6 +190,8 @@ fun ProjectionsScreen(
               value = currency.formatCompact(summary.projectedGains),
               subtitle =
                 String.format(Locale.US, "%.2fx total invested", summary.wealthMultiplier),
+              icon = Icons.Rounded.TrendingUp,
+              accent = MaterialTheme.colorScheme.secondary,
               highlight = false,
               modifier = Modifier.weight(1f),
             )
@@ -176,8 +204,9 @@ fun ProjectionsScreen(
             MetricTile(
               title = "Total Contributions",
               value = currency.formatCompact(summary.totalContributedAtEnd),
-              subtitle =
-                "Now ${currency.formatCompact(summary.currentInvested)} + future",
+              subtitle = "Now ${currency.formatCompact(summary.currentInvested)} + future",
+              icon = Icons.Rounded.Savings,
+              accent = MaterialTheme.colorScheme.tertiary,
               highlight = false,
               modifier = Modifier.weight(1f),
             )
@@ -193,6 +222,8 @@ fun ProjectionsScreen(
                 if (summary.annualDividendAtEnd > 0.0)
                   "${currency.formatCompact(summary.annualDividendAtEnd / 12.0)}/mo passive"
                 else "Base monthly target",
+              icon = Icons.Rounded.Payments,
+              accent = MaterialTheme.colorScheme.primary,
               highlight = false,
               modifier = Modifier.weight(1f),
             )
@@ -202,10 +233,11 @@ fun ProjectionsScreen(
 
       // What-If Simulator Controls
       item {
-        Card(
-          colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        Surface(
+          color = MaterialTheme.colorScheme.surface,
           shape = MaterialTheme.shapes.large,
-          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+          tonalElevation = 1.dp,
+          shadowElevation = 2.dp,
           modifier = Modifier.fillMaxWidth(),
         ) {
           Column(
@@ -218,7 +250,6 @@ fun ProjectionsScreen(
               color = MaterialTheme.colorScheme.onSurface,
             )
 
-            // Annual Step-up Slider
             Column {
               Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -245,7 +276,6 @@ fun ProjectionsScreen(
               )
             }
 
-            // Extra Monthly Boost Slider
             Column {
               Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -271,7 +301,6 @@ fun ProjectionsScreen(
               )
             }
 
-            // Reinvest Dividends Toggle
             Row(
               modifier = Modifier.fillMaxWidth(),
               horizontalArrangement = Arrangement.SpaceBetween,
@@ -300,25 +329,26 @@ fun ProjectionsScreen(
         }
       }
 
-      // Yearly Milestones
       if (summary.yearlyPoints.size > 1) {
         item {
           Text(
             text = "Year-by-Year Milestones",
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.padding(top = 4.dp),
           )
         }
 
         items(summary.yearlyPoints.drop(1), key = { it.year }) { pt ->
-          Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+          Surface(
+            color = MaterialTheme.colorScheme.surface,
             shape = MaterialTheme.shapes.medium,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            tonalElevation = 1.dp,
+            shadowElevation = 1.dp,
             modifier = Modifier.fillMaxWidth(),
           ) {
             Row(
-              modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+              modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
               horizontalArrangement = Arrangement.SpaceBetween,
               verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -349,8 +379,6 @@ fun ProjectionsScreen(
           }
         }
       }
-
-      item { Spacer(Modifier.height(72.dp)) }
     }
   }
 }
@@ -360,47 +388,64 @@ private fun MetricTile(
   title: String,
   value: String,
   subtitle: String,
+  icon: ImageVector,
+  accent: Color,
   highlight: Boolean,
   modifier: Modifier = Modifier,
 ) {
-  Card(
-    colors =
-      CardDefaults.cardColors(
-        containerColor =
-          if (highlight) MaterialTheme.colorScheme.primaryContainer
-          else MaterialTheme.colorScheme.surface
-      ),
+  Surface(
+    color =
+      if (highlight) MaterialTheme.colorScheme.primaryContainer
+      else MaterialTheme.colorScheme.surface,
     shape = MaterialTheme.shapes.medium,
-    border =
-      if (highlight) null
-      else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    tonalElevation = if (highlight) 0.dp else 1.dp,
+    shadowElevation = 2.dp,
     modifier = modifier,
   ) {
     Column(
-      modifier = Modifier.padding(14.dp),
-      verticalArrangement = Arrangement.spacedBy(4.dp),
+      modifier = Modifier.padding(16.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      Text(
-        text = title,
-        style = MaterialTheme.typography.labelSmall,
-        color =
-          if (highlight) MaterialTheme.colorScheme.onPrimaryContainer
-          else MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-      Text(
-        text = value,
-        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-        color =
-          if (highlight) MaterialTheme.colorScheme.onPrimaryContainer
-          else MaterialTheme.colorScheme.onSurface,
-      )
-      Text(
-        text = subtitle,
-        style = MaterialTheme.typography.bodyMedium,
-        color =
-          if (highlight) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
-          else MaterialTheme.colorScheme.onSurfaceVariant,
-      )
+      Box(
+        modifier =
+          Modifier.size(32.dp)
+            .clip(CircleShape)
+            .background(
+              if (highlight) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+              else accent.copy(alpha = 0.14f)
+            ),
+        contentAlignment = Alignment.Center,
+      ) {
+        Icon(
+          imageVector = icon,
+          contentDescription = null,
+          tint = accent,
+          modifier = Modifier.size(17.dp),
+        )
+      }
+      Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+          text = title,
+          style = MaterialTheme.typography.labelMedium,
+          color =
+            if (highlight) MaterialTheme.colorScheme.onPrimaryContainer
+            else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+          text = value,
+          style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+          color =
+            if (highlight) MaterialTheme.colorScheme.onPrimaryContainer
+            else MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+          text = subtitle,
+          style = MaterialTheme.typography.bodyMedium,
+          color =
+            if (highlight) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+            else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
     }
   }
 }

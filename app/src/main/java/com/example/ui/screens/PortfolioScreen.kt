@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -26,18 +25,11 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -68,7 +60,7 @@ fun PortfolioScreen(
   onDeleteContribution: (MonthlyContribution) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  var selectedSubTab by remember { mutableIntStateOf(0) } // 0 = Plans, 1 = Monthly Log
+  var selectedSubTab by remember { mutableIntStateOf(0) }
   var selectedCategory by remember { mutableStateOf<InvestmentCategory?>(null) }
   var selectedMonth by remember { mutableStateOf<String?>(null) }
   var contributionToDelete by remember { mutableStateOf<MonthlyContribution?>(null) }
@@ -94,53 +86,53 @@ fun PortfolioScreen(
   Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
     LazyColumn(
       modifier = Modifier.widthIn(max = 720.dp).fillMaxSize(),
-      contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+      contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 112.dp),
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+      // Sleek Pill Sub-Tab Bar
       item {
-        Row(
+        Surface(
+          color = MaterialTheme.colorScheme.surfaceVariant,
+          shape = RoundedCornerShape(50),
           modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically,
         ) {
-          SingleChoiceSegmentedButtonRow(modifier = Modifier.weight(1f)) {
-            SegmentedButton(
+          Row(
+            modifier = Modifier.fillMaxWidth().padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+          ) {
+            PillTabButton(
+              label = "Plans (${data.activePlans.size})",
               selected = selectedSubTab == 0,
               onClick = { selectedSubTab = 0 },
-              shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-              modifier = Modifier.testTag("plans_subtab"),
-            ) {
-              Text("Plans (${data.activePlans.size})")
-            }
-            SegmentedButton(
+              modifier = Modifier.weight(1f).testTag("plans_subtab"),
+            )
+            PillTabButton(
+              label = "Monthly Log (${data.contributions.size})",
               selected = selectedSubTab == 1,
               onClick = { selectedSubTab = 1 },
-              shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-              modifier = Modifier.testTag("history_subtab"),
-            ) {
-              Text("Monthly Log (${data.contributions.size})")
-            }
+              modifier = Modifier.weight(1f).testTag("history_subtab"),
+            )
           }
         }
       }
 
       if (selectedSubTab == 0) {
-        // Category Filter Row
+        // Soft Category Filter Pills
         item {
           Row(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
           ) {
-            FilterChip(
+            SoftFilterPill(
+              label = "All",
               selected = selectedCategory == null,
               onClick = { selectedCategory = null },
-              label = { Text("All") },
             )
             InvestmentCategory.entries.forEach { cat ->
-              FilterChip(
+              SoftFilterPill(
+                label = cat.displayName,
                 selected = selectedCategory == cat,
                 onClick = { selectedCategory = if (selectedCategory == cat) null else cat },
-                label = { Text(cat.displayName) },
               )
             }
           }
@@ -148,16 +140,17 @@ fun PortfolioScreen(
 
         if (filteredPlans.isEmpty()) {
           item {
-            Card(
-              colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            Surface(
+              color = MaterialTheme.colorScheme.surface,
               shape = MaterialTheme.shapes.large,
-              border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+              tonalElevation = 1.dp,
+              shadowElevation = 2.dp,
               modifier = Modifier.fillMaxWidth(),
             ) {
               Column(
                 modifier = Modifier.padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
               ) {
                 Text(
                   text =
@@ -165,13 +158,14 @@ fun PortfolioScreen(
                     else "No plans in ${selectedCategory?.displayName}",
                   style = MaterialTheme.typography.titleMedium,
                 )
-                OutlinedButton(
+                Button(
                   onClick = onAddInvestmentClick,
+                  shape = RoundedCornerShape(50),
                   modifier = Modifier.height(48.dp),
                 ) {
                   Icon(Icons.Rounded.Add, contentDescription = null)
                   Spacer(Modifier.width(6.dp))
-                  Text("Add Investment Plan")
+                  Text("New Plan")
                 }
               }
             }
@@ -182,48 +176,53 @@ fun PortfolioScreen(
             val loggedTotal = data.contributionsByPlanId[plan.id] ?: 0.0
             val totalPlanValue = plan.initialPrincipal + loggedTotal
 
-            Card(
-              colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            Surface(
+              color = MaterialTheme.colorScheme.surface,
               shape = MaterialTheme.shapes.large,
-              border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+              tonalElevation = 1.dp,
+              shadowElevation = 2.dp,
               modifier = Modifier.fillMaxWidth().testTag("plan_card_${plan.id}"),
             ) {
               Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
               ) {
                 Row(
                   modifier = Modifier.fillMaxWidth(),
                   horizontalArrangement = Arrangement.SpaceBetween,
-                  verticalAlignment = Alignment.Top,
+                  verticalAlignment = Alignment.CenterVertically,
                 ) {
-                  Column(modifier = Modifier.weight(1f)) {
-                    Surface(
-                      color = cat.accentColor.copy(alpha = 0.14f),
-                      shape = RoundedCornerShape(50),
+                  Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f),
+                  ) {
+                    Box(
+                      modifier =
+                        Modifier.size(44.dp)
+                          .clip(CircleShape)
+                          .background(cat.accentColor.copy(alpha = 0.14f)),
+                      contentAlignment = Alignment.Center,
                     ) {
-                      Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                      ) {
-                        Box(
-                          modifier =
-                            Modifier.size(8.dp).clip(CircleShape).background(cat.accentColor)
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                          text = cat.displayName,
-                          style = MaterialTheme.typography.labelMedium,
-                          color = cat.accentColor,
-                        )
-                      }
+                      Icon(
+                        imageVector = categoryIcon(cat),
+                        contentDescription = null,
+                        tint = cat.accentColor,
+                        modifier = Modifier.size(22.dp),
+                      )
                     }
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                      text = plan.name,
-                      style = MaterialTheme.typography.titleLarge,
-                      color = MaterialTheme.colorScheme.onSurface,
-                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                      Text(
+                        text = plan.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                      )
+                      Text(
+                        text = cat.displayName,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = cat.accentColor,
+                      )
+                    }
                   }
 
                   IconButton(
@@ -238,19 +237,25 @@ fun PortfolioScreen(
                   }
                 }
 
-                Row(
+                Surface(
+                  color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                  shape = RoundedCornerShape(16.dp),
                   modifier = Modifier.fillMaxWidth(),
-                  horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                  PlanStat("Invested", currency.format(totalPlanValue))
-                  PlanStat("Monthly", currency.format(plan.monthlyTarget))
-                  val rateText =
-                    if (plan.dividendYieldRate > 0.0) {
-                      "${plan.annualReturnRate}% + ${plan.dividendYieldRate}% div"
-                    } else {
-                      "${plan.annualReturnRate}% p.a."
-                    }
-                  PlanStat("Est. Return", rateText)
+                  Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                  ) {
+                    PlanStat("Invested", currency.format(totalPlanValue))
+                    PlanStat("Monthly", currency.format(plan.monthlyTarget))
+                    val rateText =
+                      if (plan.dividendYieldRate > 0.0) {
+                        "${plan.annualReturnRate}% + ${plan.dividendYieldRate}%"
+                      } else {
+                        "${plan.annualReturnRate}% p.a."
+                      }
+                    PlanStat("Return", rateText)
+                  }
                 }
 
                 if (plan.notes.isNotBlank()) {
@@ -271,10 +276,11 @@ fun PortfolioScreen(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
-                  FilledTonalButton(
+                  Button(
                     onClick = { onLogContributionClick(plan) },
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.height(48.dp),
+                    shape = RoundedCornerShape(50),
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    modifier = Modifier.height(42.dp),
                   ) {
                     Icon(
                       imageVector = Icons.Rounded.Add,
@@ -282,7 +288,7 @@ fun PortfolioScreen(
                       modifier = Modifier.size(16.dp),
                     )
                     Spacer(Modifier.width(4.dp))
-                    Text("Log Month")
+                    Text("Log Month", style = MaterialTheme.typography.labelLarge)
                   }
                 }
               }
@@ -290,23 +296,22 @@ fun PortfolioScreen(
           }
         }
       } else {
-        // Monthly Log History Sub-Tab
         if (availableMonths.isNotEmpty()) {
           item {
             Row(
               modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
               horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-              FilterChip(
+              SoftFilterPill(
+                label = "All Months",
                 selected = selectedMonth == null,
                 onClick = { selectedMonth = null },
-                label = { Text("All Months") },
               )
               availableMonths.forEach { ym ->
-                FilterChip(
+                SoftFilterPill(
+                  label = formatYearMonthLabel(ym),
                   selected = selectedMonth == ym,
                   onClick = { selectedMonth = if (selectedMonth == ym) null else ym },
-                  label = { Text(formatYearMonthLabel(ym)) },
                 )
               }
             }
@@ -315,10 +320,11 @@ fun PortfolioScreen(
 
         if (filteredContributions.isEmpty()) {
           item {
-            Card(
-              colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            Surface(
+              color = MaterialTheme.colorScheme.surface,
               shape = MaterialTheme.shapes.large,
-              border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+              tonalElevation = 1.dp,
+              shadowElevation = 2.dp,
               modifier = Modifier.fillMaxWidth(),
             ) {
               Column(
@@ -331,7 +337,7 @@ fun PortfolioScreen(
                   style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                  text = "Use the Log Month button to record each monthly investment.",
+                  text = "Record each monthly deposit to track your wealth history.",
                   style = MaterialTheme.typography.bodyMedium,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -342,19 +348,19 @@ fun PortfolioScreen(
           item {
             val filteredTotal = filteredContributions.sumOf { it.amount }
             Surface(
-              color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+              color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
               shape = MaterialTheme.shapes.medium,
               modifier = Modifier.fillMaxWidth(),
             ) {
               Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
               ) {
                 Text(
                   text =
                     if (selectedMonth == null) "Total Logged Contributions"
-                    else "Total for ${formatYearMonthLabel(selectedMonth!!)}",
+                    else "${formatYearMonthLabel(selectedMonth!!)} Total",
                   style = MaterialTheme.typography.labelLarge,
                   color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
@@ -369,10 +375,11 @@ fun PortfolioScreen(
 
           items(filteredContributions, key = { it.id }) { item ->
             val cat = item.categoryEnum()
-            Card(
-              colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            Surface(
+              color = MaterialTheme.colorScheme.surface,
               shape = MaterialTheme.shapes.medium,
-              border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+              tonalElevation = 1.dp,
+              shadowElevation = 1.dp,
               modifier = Modifier.fillMaxWidth(),
             ) {
               Row(
@@ -386,8 +393,18 @@ fun PortfolioScreen(
                 ) {
                   Box(
                     modifier =
-                      Modifier.size(10.dp).clip(CircleShape).background(cat.accentColor)
-                  )
+                      Modifier.size(40.dp)
+                        .clip(CircleShape)
+                        .background(cat.accentColor.copy(alpha = 0.14f)),
+                    contentAlignment = Alignment.Center,
+                  ) {
+                    Icon(
+                      imageVector = categoryIcon(cat),
+                      contentDescription = null,
+                      tint = cat.accentColor,
+                      modifier = Modifier.size(19.dp),
+                    )
+                  }
                   Spacer(Modifier.width(12.dp))
                   Column {
                     Text(
@@ -399,10 +416,10 @@ fun PortfolioScreen(
                       text =
                         buildString {
                           append(formatYearMonthLabel(item.yearMonth))
-                          append(" • ")
+                          append(" · ")
                           append(cat.shortLabel)
                           if (item.notes.isNotBlank()) {
-                            append(" • ")
+                            append(" · ")
                             append(item.notes)
                           }
                         },
@@ -434,8 +451,6 @@ fun PortfolioScreen(
           }
         }
       }
-
-      item { Spacer(Modifier.height(72.dp)) }
     }
   }
 
@@ -463,6 +478,64 @@ fun PortfolioScreen(
         TextButton(onClick = { contributionToDelete = null }) { Text("Cancel") }
       },
     )
+  }
+}
+
+@Composable
+private fun PillTabButton(
+  label: String,
+  selected: Boolean,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Surface(
+    onClick = onClick,
+    color = if (selected) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceVariant,
+    shape = RoundedCornerShape(50),
+    shadowElevation = if (selected) 2.dp else 0.dp,
+    modifier = modifier.height(42.dp),
+  ) {
+    Box(contentAlignment = Alignment.Center) {
+      Text(
+        text = label,
+        style = MaterialTheme.typography.labelLarge,
+        color =
+          if (selected) MaterialTheme.colorScheme.onSurface
+          else MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+  }
+}
+
+@Composable
+fun SoftFilterPill(
+  label: String,
+  selected: Boolean,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Surface(
+    onClick = onClick,
+    color =
+      if (selected) MaterialTheme.colorScheme.primary
+      else MaterialTheme.colorScheme.surface,
+    shape = RoundedCornerShape(50),
+    tonalElevation = if (selected) 0.dp else 1.dp,
+    shadowElevation = if (selected) 2.dp else 1.dp,
+    modifier = modifier.height(40.dp),
+  ) {
+    Box(
+      contentAlignment = Alignment.Center,
+      modifier = Modifier.padding(horizontal = 16.dp),
+    ) {
+      Text(
+        text = label,
+        style = MaterialTheme.typography.labelLarge,
+        color =
+          if (selected) MaterialTheme.colorScheme.onPrimary
+          else MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
   }
 }
 

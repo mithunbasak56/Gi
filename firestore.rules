@@ -1,0 +1,168 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidCategory(cat) {
+      return cat in ['DIVIDEND_STOCK', 'PPF', 'INVESTMENT_PLAN', 'LIQUID_FUND', 'OTHER'];
+    }
+
+    function isValidCompounding(freq) {
+      return freq in ['MONTHLY', 'QUARTERLY', 'ANNUALLY'];
+    }
+
+    function isValidCurrency(code) {
+      return code in ['INR', 'USD', 'EUR', 'GBP'];
+    }
+
+    function isValidInvestment(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.category is string && isValidCategory(data.category) &&
+             data.monthlyTarget is number && data.monthlyTarget >= 0 && data.monthlyTarget <= 100000000 &&
+             data.initialPrincipal is number && data.initialPrincipal >= 0 && data.initialPrincipal <= 1000000000 &&
+             data.annualReturnRate is number && data.annualReturnRate >= 0 && data.annualReturnRate <= 100 &&
+             data.dividendYieldRate is number && data.dividendYieldRate >= 0 && data.dividendYieldRate <= 50 &&
+             data.compoundingFrequency is string && isValidCompounding(data.compoundingFrequency) &&
+             data.archived is bool &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 200)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidContribution(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.investmentId is string && isValidId(data.investmentId) &&
+             data.investmentName is string && data.investmentName.size() >= 1 && data.investmentName.size() <= 60 &&
+             data.category is string && isValidCategory(data.category) &&
+             data.amount is number && data.amount > 0 && data.amount <= 100000000 &&
+             data.yearMonth is string && data.yearMonth.size() == 7 && data.yearMonth.matches('^[0-9]{4}-(0[1-9]|1[0-2])$') &&
+             data.contributionDateMillis is int && data.contributionDateMillis > 0 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 200)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPreferences(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.currencyCode is string && isValidCurrency(data.currencyCode) &&
+             data.defaultHorizonYears is int && data.defaultHorizonYears >= 1 && data.defaultHorizonYears <= 50 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/investments/{investmentId} {
+      allow get: if isOwner(userId) && isValidId(investmentId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(investmentId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'category', 'monthlyTarget', 'initialPrincipal',
+                         'annualReturnRate', 'dividendYieldRate', 'compoundingFrequency',
+                         'archived', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'category', 'monthlyTarget', 'initialPrincipal',
+                         'annualReturnRate', 'dividendYieldRate', 'compoundingFrequency',
+                         'archived', 'notes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidInvestment(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(investmentId) &&
+                       isValidInvestment(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'category', 'monthlyTarget', 'initialPrincipal',
+                         'annualReturnRate', 'dividendYieldRate', 'compoundingFrequency',
+                         'archived', 'notes', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(investmentId);
+    }
+
+    match /users/{userId}/contributions/{contributionId} {
+      allow get: if isOwner(userId) && isValidId(contributionId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(contributionId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'investmentId', 'investmentName', 'category',
+                         'amount', 'yearMonth', 'contributionDateMillis',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'investmentId', 'investmentName', 'category',
+                         'amount', 'yearMonth', 'contributionDateMillis',
+                         'notes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidContribution(incoming(), userId) &&
+                       exists(/databases/$(database)/documents/users/$(userId)/investments/$(incoming().investmentId));
+
+      allow update: if isOwner(userId) &&
+                       isValidId(contributionId) &&
+                       isValidContribution(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().investmentId == existing().investmentId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'investmentName', 'category', 'amount', 'yearMonth',
+                         'contributionDateMillis', 'notes', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(contributionId);
+    }
+
+    match /users/{userId}/preferences/{prefId} {
+      allow get: if isOwner(userId) && prefId == 'settings';
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       prefId == 'settings' &&
+                       incoming().keys().hasAll([
+                         'userId', 'currencyCode', 'defaultHorizonYears', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'currencyCode', 'defaultHorizonYears', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidPreferences(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       prefId == 'settings' &&
+                       isValidPreferences(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'currencyCode', 'defaultHorizonYears', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && prefId == 'settings';
+    }
+  }
+}

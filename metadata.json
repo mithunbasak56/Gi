@@ -1,0 +1,6 @@
+{
+  "name": "WealthFlow",
+  "description": "Track monthly contributions across dividend stocks, PPF, investment plans, liquid funds, and other assets with projected return calculations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

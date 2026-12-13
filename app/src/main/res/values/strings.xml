@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">WealthFlow</string>
+    <string name="tagline">Monthly Investment &amp; Projection Tracker</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="nav_overview">Overview</string>
+    <string name="nav_investments">Portfolio</string>
+    <string name="nav_projections">Projections</string>
+    <string name="cd_app_hero">WealthFlow abstract emerald and gold growth artwork</string>
+    <string name="cd_add_investment">Add new investment plan</string>
+    <string name="cd_log_contribution">Log monthly contribution</string>
+</resources>

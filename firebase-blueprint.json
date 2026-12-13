@@ -1,0 +1,194 @@
+{
+  "entities": {
+    "InvestmentPlan": {
+      "title": "InvestmentPlan",
+      "description": "A recurring monthly investment plan or asset category tracked by a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the investment (e.g., PPF Account, HDFC Liquid Fund)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["DIVIDEND_STOCK", "PPF", "INVESTMENT_PLAN", "LIQUID_FUND", "OTHER"],
+          "description": "Asset category."
+        },
+        "monthlyTarget": {
+          "type": "number",
+          "description": "Planned monthly contribution amount."
+        },
+        "initialPrincipal": {
+          "type": "number",
+          "description": "Existing opening balance before tracked monthly contributions."
+        },
+        "annualReturnRate": {
+          "type": "number",
+          "description": "Expected annual capital growth/interest rate percentage (0-100)."
+        },
+        "dividendYieldRate": {
+          "type": "number",
+          "description": "Expected annual dividend or payout yield percentage (0-50)."
+        },
+        "compoundingFrequency": {
+          "type": "string",
+          "enum": ["MONTHLY", "QUARTERLY", "ANNUALLY"],
+          "description": "Compounding frequency used for projected return calculations."
+        },
+        "archived": {
+          "type": "boolean",
+          "description": "Whether the investment plan is archived."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional notes up to 200 characters."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "category",
+        "monthlyTarget",
+        "initialPrincipal",
+        "annualReturnRate",
+        "dividendYieldRate",
+        "compoundingFrequency",
+        "archived",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MonthlyContribution": {
+      "title": "MonthlyContribution",
+      "description": "A logged monthly contribution record tied to an investment plan.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "investmentId": {
+          "type": "string",
+          "description": "Document ID of the parent InvestmentPlan."
+        },
+        "investmentName": {
+          "type": "string",
+          "description": "Denormalized name of the investment plan."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["DIVIDEND_STOCK", "PPF", "INVESTMENT_PLAN", "LIQUID_FUND", "OTHER"],
+          "description": "Denormalized asset category."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Contribution amount (> 0)."
+        },
+        "yearMonth": {
+          "type": "string",
+          "description": "Target contribution month in YYYY-MM format."
+        },
+        "contributionDateMillis": {
+          "type": "integer",
+          "description": "Timestamp in epoch milliseconds when the contribution was made."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional note up to 200 characters."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "investmentId",
+        "investmentName",
+        "category",
+        "amount",
+        "yearMonth",
+        "contributionDateMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "User-scoped currency and default projection horizon settings.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "currencyCode": {
+          "type": "string",
+          "enum": ["INR", "USD", "EUR", "GBP"],
+          "description": "Preferred display currency code."
+        },
+        "defaultHorizonYears": {
+          "type": "integer",
+          "description": "Default projection horizon in years (1-50)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "currencyCode",
+        "defaultHorizonYears",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/investments/{investmentId}": {
+      "schema": {
+        "$ref": "#/entities/InvestmentPlan"
+      },
+      "description": "User's tracked investment plans across Dividend Stock, PPF, Investment Plan, Liquid Fund, and Other."
+    },
+    "/users/{userId}/contributions/{contributionId}": {
+      "schema": {
+        "$ref": "#/entities/MonthlyContribution"
+      },
+      "description": "User's monthly contribution logs for each investment plan."
+    },
+    "/users/{userId}/preferences/{prefId}": {
+      "schema": {
+        "$ref": "#/entities/UserPreferences"
+      },
+      "description": "User's currency and default projection horizon preferences (settings document)."
+    }
+  }
+}

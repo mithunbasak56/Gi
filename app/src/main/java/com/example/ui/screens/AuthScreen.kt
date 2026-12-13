@@ -42,6 +42,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,7 +52,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -59,6 +59,7 @@ import androidx.credentials.CredentialManager
 import com.example.R
 import com.example.auth.attemptAutoSignIn
 import com.example.auth.onGoogleSignInClicked
+import com.example.ui.components.rememberAsyncDrawableBitmap
 import com.example.ui.theme.ElectricMint
 import com.example.ui.theme.WarmGoldAccent
 
@@ -76,7 +77,10 @@ fun AuthScreen(
   var isCheckingSession by remember { mutableStateOf(true) }
   var errorMessage by remember { mutableStateOf<String?>(null) }
 
+  val heroBitmap by rememberAsyncDrawableBitmap(R.drawable.img_wealth_hero_1797162791056)
+
   LaunchedEffect(Unit) {
+    withFrameNanos {}
     attemptAutoSignIn(
       context = context,
       credentialManager = credentialManager,
@@ -101,13 +105,15 @@ fun AuthScreen(
     contentAlignment = Alignment.Center,
   ) {
     // Top seamless editorial hero banner fade
-    Image(
-      painter = painterResource(id = R.drawable.img_wealth_hero_1797162791056),
-      contentDescription = stringResource(R.string.cd_app_hero),
-      contentScale = ContentScale.Crop,
-      alpha = 0.55f,
-      modifier = Modifier.fillMaxWidth().height(340.dp).align(Alignment.TopCenter),
-    )
+    heroBitmap?.let { bitmap ->
+      Image(
+        bitmap = bitmap,
+        contentDescription = stringResource(R.string.cd_app_hero),
+        contentScale = ContentScale.Crop,
+        alpha = 0.55f,
+        modifier = Modifier.fillMaxWidth().height(340.dp).align(Alignment.TopCenter),
+      )
+    }
     Box(
       modifier =
         Modifier.fillMaxWidth()

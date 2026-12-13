@@ -44,6 +44,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,7 +56,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -65,6 +65,7 @@ import com.example.model.InvestmentPlan
 import com.example.model.formatYearMonthLabel
 import com.example.ui.PortfolioDashboardData
 import com.example.ui.components.CategoryDonutChart
+import com.example.ui.components.rememberAsyncDrawableBitmap
 import com.example.ui.theme.ElectricMint
 import com.example.ui.theme.WarmGoldAccent
 import java.util.Locale
@@ -352,12 +353,24 @@ fun OverviewScreen(
               modifier = Modifier.padding(20.dp),
               verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-              Image(
-                painter = painterResource(id = R.drawable.img_wealth_hero_1797162791056),
-                contentDescription = stringResource(R.string.cd_app_hero),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().height(130.dp).clip(MaterialTheme.shapes.medium),
-              )
+              val heroBitmap by rememberAsyncDrawableBitmap(R.drawable.img_wealth_hero_1797162791056)
+              if (heroBitmap != null) {
+                Image(
+                  bitmap = heroBitmap!!,
+                  contentDescription = stringResource(R.string.cd_app_hero),
+                  contentScale = ContentScale.Crop,
+                  modifier =
+                    Modifier.fillMaxWidth().height(130.dp).clip(MaterialTheme.shapes.medium),
+                )
+              } else {
+                Box(
+                  modifier =
+                    Modifier.fillMaxWidth()
+                      .height(130.dp)
+                      .clip(MaterialTheme.shapes.medium)
+                      .background(Color(0xFF0C3629))
+                )
+              }
               Text(
                 text = "Build your monthly wealth engine",
                 style = MaterialTheme.typography.titleLarge,
